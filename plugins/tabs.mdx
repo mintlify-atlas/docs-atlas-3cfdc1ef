@@ -1,0 +1,184 @@
+---
+title: Tabs
+description: Tabbed content panels
+icon: 'window-restore'
+---
+
+
+## Overview
+
+The Tabs plugin creates tabbed content panels with theme support. Perfect for organizing related content that users can switch between.
+
+
+## Installation
+
+```bash
+npm install @yoopta/tabs
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Tabs from '@yoopta/tabs';
+
+const plugins = [Tabs];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **Multiple Tabs**: Create multiple tab panels within a single block
+- **Theme Support**: Built-in themes (default, success, warning, error, info)
+- **Keyboard Navigation**: Navigate tabs with keyboard
+- **Shortcuts**: Type `tabs` to insert
+
+## Configuration
+
+```jsx
+import Tabs from '@yoopta/tabs';
+
+const plugins = [Tabs];
+```
+
+## Options
+
+<ResponseField name="display" type="object">
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" default="Tabs">
+      Display title in UI menus
+    </ResponseField>
+    <ResponseField name="description" type="string" default="Create tabs">
+      Description shown in menus
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="shortcuts" type="string[]" default="['tabs']">
+  Keyboard shortcuts to trigger the plugin in slash menu
+</ResponseField>
+
+## Element Props
+
+<ResponseField name="tabs.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="theme" type="TabsTheme" default="default">
+      Tab style theme
+      
+      **Options**: `'default'` | `'success'` | `'warning'` | `'error'` | `'info'`
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+Tabs commands are available via `TabsCommands`.
+
+### insertTabs
+
+Insert a new Tabs block.
+
+```typescript
+import Tabs, { TabsCommands } from '@yoopta/tabs';
+
+TabsCommands.insertTabs(editor, {
+  props: { theme: 'success' },
+  at: 0,
+  focus: true,
+});
+```
+
+<ParamField path="props.theme" type="TabsTheme" default="default">
+  Theme for the tabs
+</ParamField>
+
+<ParamField path="at" type="YooptaPathIndex">
+  Index where to insert the block
+</ParamField>
+
+<ParamField path="focus" type="boolean">
+  Whether to focus the new block after insert
+</ParamField>
+
+### deleteTabs
+
+Delete a tabs block.
+
+```typescript
+import { TabsCommands } from '@yoopta/tabs';
+
+TabsCommands.deleteTabs(editor, blockId);
+```
+
+### buildTabsElements
+
+Build tabs element structure (used internally).
+
+```typescript
+import { TabsCommands } from '@yoopta/tabs';
+
+const tabsElement = TabsCommands.buildTabsElements(editor, {
+  props: { theme: 'info' },
+});
+```
+
+## Block Operations
+
+You can also use the generic Blocks API:
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Update theme
+Blocks.updateBlock(editor, { blockId, meta: { ... } });
+
+// Delete
+Blocks.deleteBlock(editor, { blockId });
+```
+
+## Element Operations
+
+Use the Elements API to update tab properties:
+
+```typescript
+import { Elements } from '@yoopta/editor';
+
+// Update tab theme
+Elements.updateElement(editor, {
+  blockId,
+  type: 'tabs',
+  props: { theme: 'warning' },
+});
+```
+
+## Themes
+
+The Tabs plugin supports the following themes:
+
+- **default**: Default styling
+- **success**: Green theme for positive/success content
+- **warning**: Yellow/orange theme for warnings
+- **error**: Red theme for errors or important notes
+- **info**: Blue theme for informational content
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: Custom HTML structure with tabs
+- **Serialize**: Tabs block → `<div>` with tab structure and theme data attributes
+
+### Email
+
+- **Serialize**: Table-based layout for email client compatibility
+
+## Related
+
+- [Accordion](/plugins/accordion) — Collapsible sections
+- [Steps](/plugins/steps) — Step-by-step instructions
+- [Callout](/plugins/callout) — Callout boxes

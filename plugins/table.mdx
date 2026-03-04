@@ -1,0 +1,343 @@
+---
+title: Table
+description: Add simple tables
+icon: 'table'
+---
+
+
+## Overview
+
+The Table plugin provides a rich table editor with support for header rows/columns, cell merging, column resizing, cell styling, and more.
+
+
+## Installation
+
+```bash
+npm install @yoopta/table
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Table from '@yoopta/table';
+
+const plugins = [Table];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **Rich Editing**: Full table editing with rows and columns
+- **Headers**: Toggle header rows and columns
+- **Cell Operations**: Merge cells, set background/text colors, align content
+- **Column Resizing**: Adjustable column widths
+- **Row/Column Management**: Insert, delete, and move rows/columns
+- **Keyboard Navigation**: Navigate cells with Tab, Arrow keys
+- **Shortcuts**: Type `table`, `||`, or `3x3` to insert
+
+## Structure
+
+The Table block consists of nested elements:
+
+```
+table (props: headerRow, headerColumn, columnWidths)
+└── table-row (multiple)
+    └── table-data-cell (multiple, props: asHeader, align, colSpan, rowSpan, etc.)
+```
+
+## Configuration
+
+```jsx
+import Table from '@yoopta/table';
+
+const plugins = [Table];
+```
+
+## Options
+
+<ResponseField name="display" type="object">
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" default="Table">
+      Display title in UI menus
+    </ResponseField>
+    <ResponseField name="description" type="string" default="Add simple table">
+      Description shown in menus
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="shortcuts" type="string[]" default="['table', '||', '3x3']">
+  Keyboard shortcuts to trigger the plugin in slash menu
+</ResponseField>
+
+## Element Props
+
+### Table Element
+
+<ResponseField name="table.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="headerRow" type="boolean" default="false">
+      Whether the first row is a header row
+    </ResponseField>
+    <ResponseField name="headerColumn" type="boolean" default="false">
+      Whether the first column is a header column
+    </ResponseField>
+    <ResponseField name="columnWidths" type="(number | string)[]">
+      Array of column widths in pixels
+    </ResponseField>
+    <ResponseField name="bordered" type="boolean">
+      Show table borders
+    </ResponseField>
+    <ResponseField name="compact" type="boolean">
+      Use compact spacing
+    </ResponseField>
+    <ResponseField name="scrollable" type="boolean">
+      Enable horizontal scrolling for wide tables
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Table Cell Element
+
+<ResponseField name="table-data-cell.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="asHeader" type="boolean" default="false">
+      Render cell as header (th instead of td)
+    </ResponseField>
+    <ResponseField name="align" type="'left' | 'center' | 'right' | 'justify'" default="left">
+      Horizontal text alignment
+    </ResponseField>
+    <ResponseField name="verticalAlign" type="'top' | 'middle' | 'bottom'" default="top">
+      Vertical text alignment
+    </ResponseField>
+    <ResponseField name="colSpan" type="number" default="1">
+      Number of columns the cell spans
+    </ResponseField>
+    <ResponseField name="rowSpan" type="number" default="1">
+      Number of rows the cell spans
+    </ResponseField>
+    <ResponseField name="backgroundColor" type="string">
+      Cell background color
+    </ResponseField>
+    <ResponseField name="color" type="string">
+      Cell text color
+    </ResponseField>
+    <ResponseField name="minWidth" type="number">
+      Minimum cell width in pixels
+    </ResponseField>
+    <ResponseField name="maxWidth" type="number">
+      Maximum cell width in pixels
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+Table commands are available via `TableCommands`.
+
+### insertTable
+
+Insert a new Table block.
+
+```typescript
+import Table, { TableCommands } from '@yoopta/table';
+
+TableCommands.insertTable(editor, {
+  rows: 4,
+  columns: 3,
+  columnWidth: 200,
+  headerRow: true,
+  headerColumn: false,
+  at: 0,
+});
+```
+
+<ParamField path="rows" type="number" default="3">
+  Number of rows to create
+</ParamField>
+
+<ParamField path="columns" type="number" default="3">
+  Number of columns to create
+</ParamField>
+
+<ParamField path="columnWidth" type="number" default="200">
+  Default column width in pixels
+</ParamField>
+
+<ParamField path="headerRow" type="boolean" default="false">
+  Make first row a header row
+</ParamField>
+
+<ParamField path="headerColumn" type="boolean" default="false">
+  Make first column a header column
+</ParamField>
+
+<ParamField path="at" type="YooptaPathIndex">
+  Index where to insert the block
+</ParamField>
+
+### Row Operations
+
+```typescript
+import { TableCommands } from '@yoopta/table';
+
+// Insert row
+TableCommands.insertTableRow(editor, blockId, {
+  insertMode: 'after', // or 'before'
+  select: true,
+});
+
+// Delete row
+TableCommands.deleteTableRow(editor, blockId);
+
+// Move row
+TableCommands.moveTableRow(editor, blockId, {
+  from: [0, 1],
+  to: [0, 2],
+});
+```
+
+### Column Operations
+
+```typescript
+import { TableCommands } from '@yoopta/table';
+
+// Insert column
+TableCommands.insertTableColumn(editor, blockId, {
+  insertMode: 'after', // or 'before'
+  select: true,
+});
+
+// Delete column
+TableCommands.deleteTableColumn(editor, blockId);
+
+// Move column
+TableCommands.moveTableColumn(editor, blockId, {
+  from: [0, 0, 1],
+  to: [0, 0, 2],
+});
+
+// Set column width
+TableCommands.setColumnWidth(editor, blockId, columnIndex, 300);
+```
+
+### Header Operations
+
+```typescript
+import { TableCommands } from '@yoopta/table';
+
+// Toggle header row
+TableCommands.toggleHeaderRow(editor, blockId);
+
+// Toggle header column
+TableCommands.toggleHeaderColumn(editor, blockId);
+```
+
+### Cell Operations
+
+```typescript
+import { TableCommands } from '@yoopta/table';
+
+// Merge cells
+TableCommands.mergeCells(editor, blockId, {
+  cells: selectedCells, // Array of [cell, path] tuples
+});
+
+// Clear cell contents
+TableCommands.clearContents(editor, blockId, {
+  cells: selectedCells,
+});
+
+// Set cell background color
+TableCommands.setCellBackgroundColor(editor, blockId, {
+  cells: selectedCells,
+  color: '#f0f0f0',
+});
+
+// Set cell text color
+TableCommands.setCellTextColor(editor, blockId, {
+  cells: selectedCells,
+  color: '#333333',
+});
+
+// Set horizontal alignment
+TableCommands.setCellHorizontalAlign(editor, blockId, {
+  cells: selectedCells,
+  align: 'center', // 'left' | 'center' | 'right' | 'justify'
+});
+
+// Set vertical alignment
+TableCommands.setCellVerticalAlign(editor, blockId, {
+  cells: selectedCells,
+  align: 'middle', // 'top' | 'middle' | 'bottom'
+});
+```
+
+### deleteTable
+
+Delete a table block.
+
+```typescript
+import { TableCommands } from '@yoopta/table';
+
+TableCommands.deleteTable(editor, blockId);
+```
+
+### buildTableElements
+
+Build table element structure (used internally).
+
+```typescript
+import { TableCommands } from '@yoopta/table';
+
+const tableElement = TableCommands.buildTableElements(editor, {
+  rows: 3,
+  columns: 3,
+});
+```
+
+## Keyboard Behavior
+
+- **Tab**: Move to next cell (creates new row at end of table)
+- **Shift+Tab**: Move to previous cell
+- **Arrow Keys**: Navigate between cells
+- **Enter**: Insert new row (when in last row)
+- **Backspace**: Delete empty row or cell content
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: `<table>` with `<tr>`, `<th>`, `<td>` elements
+- **Serialize**: Table block → `<table>` with proper structure and cell attributes
+
+### Markdown
+
+- **Serialize**: Table → Markdown table syntax with pipes and alignment
+
+### Email
+
+- **Serialize**: Table-based layout with inline styles for email client compatibility
+
+## Utilities
+
+### Selection Management
+
+```typescript
+import { TABLE_CELLS_IN_SELECTION, TABLE_SLATE_TO_SELECTION_SET } from '@yoopta/table';
+
+// WeakMaps for tracking cell selection state
+// Used internally for multi-cell selection
+```
+
+## Related
+
+- [Lists](/plugins/lists) — Ordered and unordered lists
+- [Code](/plugins/code) — Code blocks
+- [Callout](/plugins/callout) — Callout boxes

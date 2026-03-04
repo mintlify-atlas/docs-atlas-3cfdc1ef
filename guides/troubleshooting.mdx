@@ -1,0 +1,690 @@
+---
+title: Troubleshooting
+description: Common issues and solutions for Yoopta Editor
+---
+
+## Overview
+
+This guide covers common issues you might encounter when using Yoopta Editor and provides solutions to resolve them quickly.
+
+## Installation Issues
+
+<AccordionGroup>
+  <Accordion title="Module not found: Can't resolve '@yoopta/editor'">
+    **Symptoms:**
+    ```
+    Module not found: Can't resolve '@yoopta/editor'
+    ```
+    
+    **Causes:**
+    - Package not installed
+    - Incorrect import path
+    - Node modules cache issue
+    
+    **Solutions:**
+    
+    1. Install the package:
+       ```bash
+       npm install @yoopta/editor
+       ```
+    
+    2. Clear node modules and reinstall:
+       ```bash
+       rm -rf node_modules package-lock.json
+       npm install
+       ```
+    
+    3. Check your import statement:
+       ```tsx
+       // Correct
+       import { createYooptaEditor } from '@yoopta/editor';
+       
+       // Incorrect
+       import { createYooptaEditor } from 'yoopta-editor';
+       ```
+  </Accordion>
+  
+  <Accordion title="TypeScript errors after installation">
+    **Symptoms:**
+    ```
+    Could not find a declaration file for module '@yoopta/editor'
+    ```
+    
+    **Cause:** TypeScript cache or configuration issue
+    
+    **Solutions:**
+    
+    1. Restart your TypeScript server (VS Code: Cmd+Shift+P → "Restart TS Server")
+    
+    2. Ensure your `tsconfig.json` includes:
+       ```json
+       {
+         "compilerOptions": {
+           "moduleResolution": "node",
+           "esModuleInterop": true,
+           "jsx": "react-jsx"
+         }
+       }
+       ```
+    
+    3. Clear TypeScript cache:
+       ```bash
+       rm -rf node_modules/.cache
+       ```
+  </Accordion>
+  
+  <Accordion title="Peer dependency warnings">
+    **Symptoms:**
+    ```
+    npm WARN @yoopta/editor@6.0.0 requires a peer of react@>=18.2.0
+    ```
+    
+    **Cause:** React version mismatch
+    
+    **Solution:** Update React to v18 or higher:
+    ```bash
+    npm install react@^18.2.0 react-dom@^18.2.0
+    ```
+    
+    Note: Yoopta v6 supports React 18+ (tested with React 19)
+  </Accordion>
+</AccordionGroup>
+
+## Editor Initialization
+
+<AccordionGroup>
+  <Accordion title="Editor renders but is empty">
+    **Symptoms:** Editor appears but shows no content or placeholder
+    
+    **Causes:**
+    - Initial value not set
+    - Value format incorrect
+    - Plugins not registered
+    
+    **Solutions:**
+    
+    1. Set initial value:
+       ```tsx
+       const editor = useMemo(
+         () => createYooptaEditor({
+           plugins: PLUGINS,
+           marks: MARKS,
+           value: {}, // Start with empty object
+         }),
+         []
+       );
+       ```
+    
+    2. Or set value after creation:
+       ```tsx
+       useEffect(() => {
+         editor.setEditorValue(initialValue);
+       }, []);
+       ```
+    
+    3. Verify value format:
+       ```tsx
+       const validValue: YooptaContentValue = {
+         'block-id': {
+           id: 'block-id',
+           type: 'Paragraph',
+           value: [{ id: 'el-id', type: 'paragraph', children: [{ text: 'Hello' }] }],
+           meta: { order: 0, depth: 0 },
+         },
+       };
+       ```
+  </Accordion>
+  
+  <Accordion title="TypeError: Cannot read property 'insertBlock' of undefined">
+    **Symptoms:** Error when trying to use editor methods
+    
+    **Cause:** Editor instance not created or not passed to component
+    
+    **Solution:**
+    
+    ```tsx
+    // Ensure editor is created
+    const editor = useMemo(
+      () => createYooptaEditor({ plugins: PLUGINS, marks: MARKS }),
+      []
+    );
+    
+    // Pass to YooptaEditor component
+    <YooptaEditor editor={editor}>
+      {/* ... */}
+    </YooptaEditor>
+    ```
+  </Accordion>
+  
+  <Accordion title="Warning: Multiple editors detected on the same page">
+    **Symptoms:** Console warning about multiple editor instances
+    
+    **Cause:** Editor instance recreated on every render
+    
+    **Solution:** Always memoize the editor:
+    
+    ```tsx
+    // Wrong: Creates new editor on every render
+    function Editor() {
+      const editor = createYooptaEditor({ plugins: PLUGINS });
+      return <YooptaEditor editor={editor} />;
+    }
+    
+    // Correct: Editor created once
+    function Editor() {
+      const editor = useMemo(
+        () => createYooptaEditor({ plugins: PLUGINS }),
+        []
+      );
+      return <YooptaEditor editor={editor} />;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Content & Rendering
+
+<AccordionGroup>
+  <Accordion title="Content not persisting after page reload">
+    **Symptoms:** Editor content disappears on refresh
+    
+    **Cause:** Not saving content to persistent storage
+    
+    **Solution:**
+    
+    ```tsx
+    function Editor() {
+      const [value, setValue] = useState<YooptaContentValue>({});
+      const editor = useMemo(
+        () => createYooptaEditor({ plugins: PLUGINS, value }),
+        []
+      );
+      
+      // Load from localStorage on mount
+      useEffect(() => {
+        const saved = localStorage.getItem('editor-content');
+        if (saved) {
+          editor.setEditorValue(JSON.parse(saved));
+        }
+      }, []);
+      
+      // Save on change
+      const handleChange = useCallback((newValue: YooptaContentValue) => {
+        setValue(newValue);
+        localStorage.setItem('editor-content', JSON.stringify(newValue));
+      }, []);
+      
+      return <YooptaEditor editor={editor} onChange={handleChange} />;
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Images not loading">
+    **Symptoms:** Image placeholders appear but images don't load
+    
+    **Causes:**
+    - Invalid image URL
+    - CORS issues
+    - Missing upload handler
+    
+    **Solutions:**
+    
+    1. Verify image URLs are accessible:
+       ```tsx
+       const imageUrl = 'https://example.com/image.jpg';
+       // Test in browser: should load directly
+       ```
+    
+    2. Implement upload handler:
+       ```tsx
+       import Image from '@yoopta/image';
+       
+       const ImageWithUpload = Image.extend({
+         options: {
+           onUpload: async (file: File) => {
+             const formData = new FormData();
+             formData.append('file', file);
+             
+             const response = await fetch('/api/upload', {
+               method: 'POST',
+               body: formData,
+             });
+             
+             const { url } = await response.json();
+             return { src: url };
+           },
+         },
+       });
+       ```
+    
+    3. Check CORS headers on your image server:
+       ```
+       Access-Control-Allow-Origin: *
+       ```
+  </Accordion>
+  
+  <Accordion title="Placeholder not showing">
+    **Symptoms:** Empty blocks don't show placeholder text
+    
+    **Cause:** Placeholder prop not set or CSS not imported
+    
+    **Solutions:**
+    
+    1. Set global placeholder:
+       ```tsx
+       <YooptaEditor
+         editor={editor}
+         placeholder="Type / to open menu"
+       />
+       ```
+    
+    2. Set per-element placeholder:
+       ```tsx
+       const Paragraph = ParagraphPlugin.extend({
+         elements: {
+           paragraph: {
+             placeholder: 'Type paragraph text...',
+           },
+         },
+       });
+       ```
+    
+    3. Ensure theme CSS is imported:
+       ```tsx
+       import '@yoopta/themes-shadcn/styles.css';
+       ```
+  </Accordion>
+  
+  <Accordion title="Blocks appear unstyled">
+    **Symptoms:** Content renders but looks plain/unstyled
+    
+    **Cause:** Theme not applied or CSS not imported
+    
+    **Solutions:**
+    
+    1. Apply theme to plugins:
+       ```tsx
+       import { applyTheme } from '@yoopta/themes-shadcn';
+       import '@yoopta/themes-shadcn/styles.css';
+       
+       const PLUGINS = applyTheme([Paragraph, HeadingOne, /* ... */]);
+       ```
+    
+    2. Or import CSS manually:
+       ```tsx
+       import '@yoopta/editor/dist/index.css';
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Interaction Issues
+
+<AccordionGroup>
+  <Accordion title="Toolbar not appearing">
+    **Symptoms:** Floating toolbar doesn't show on text selection
+    
+    **Causes:**
+    - Toolbar component not rendered
+    - CSS positioning issue
+    - Z-index conflict
+    
+    **Solutions:**
+    
+    1. Ensure toolbar is rendered as child:
+       ```tsx
+       import { FloatingToolbar } from '@yoopta/ui';
+       
+       <YooptaEditor editor={editor}>
+         <FloatingToolbar />
+       </YooptaEditor>
+       ```
+    
+    2. Check z-index:
+       ```css
+       .yoopta-floating-toolbar {
+         z-index: 1000; /* Ensure it's above other elements */
+       }
+       ```
+    
+    3. Verify selection is active:
+       ```tsx
+       // Toolbar only shows when text is selected
+       // Try selecting text with mouse
+       ```
+  </Accordion>
+  
+  <Accordion title="Cannot focus editor / click doesn't work">
+    **Symptoms:** Clicking on editor doesn't focus it
+    
+    **Causes:**
+    - Conflicting click handlers
+    - CSS pointer-events issue
+    - Editor in read-only mode
+    
+    **Solutions:**
+    
+    1. Check read-only mode:
+       ```tsx
+       const editor = createYooptaEditor({
+         plugins: PLUGINS,
+         readOnly: false, // Ensure not read-only
+       });
+       ```
+    
+    2. Verify CSS isn't blocking clicks:
+       ```css
+       .yoopta-editor {
+         pointer-events: auto; /* Not 'none' */
+       }
+       ```
+    
+    3. Use autoFocus prop:
+       ```tsx
+       <YooptaEditor editor={editor} autoFocus />
+       ```
+  </Accordion>
+  
+  <Accordion title="Slash command menu not opening">
+    **Symptoms:** Typing "/" doesn't trigger the menu
+    
+    **Cause:** SlashCommandMenu component not rendered
+    
+    **Solution:**
+    
+    ```tsx
+    import { SlashCommandMenu } from '@yoopta/ui';
+    
+    <YooptaEditor editor={editor}>
+      <SlashCommandMenu />
+    </YooptaEditor>
+    ```
+  </Accordion>
+  
+  <Accordion title="Drag and drop not working">
+    **Symptoms:** Cannot reorder blocks by dragging
+    
+    **Cause:** BlockDndContext not set up
+    
+    **Solution:**
+    
+    ```tsx
+    import { BlockDndContext, SortableBlock } from '@yoopta/ui';
+    
+    <YooptaEditor
+      editor={editor}
+      renderBlock={(props) => <SortableBlock {...props} />}
+    >
+      <BlockDndContext>
+        {/* UI components */}
+      </BlockDndContext>
+    </YooptaEditor>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Performance Issues
+
+<AccordionGroup>
+  <Accordion title="Slow typing / laggy editor">
+    **Symptoms:** Delay between keypress and character appearing
+    
+    **Causes:**
+    - Editor not memoized
+    - Too many re-renders
+    - Large document
+    - Heavy plugins (Code, Table)
+    
+    **Solutions:**
+    
+    1. Memoize editor instance:
+       ```tsx
+       const editor = useMemo(
+         () => createYooptaEditor({ plugins: PLUGINS }),
+         []
+       );
+       ```
+    
+    2. Debounce onChange handler:
+       ```tsx
+       const handleChange = useCallback(
+         debounce((value: YooptaContentValue) => {
+           saveToBackend(value);
+         }, 1000),
+         []
+       );
+       ```
+    
+    3. Use production build:
+       ```bash
+       NODE_ENV=production npm run build
+       ```
+    
+    4. For large documents, implement pagination or lazy loading.
+    
+    See [Performance Guide](/guides/performance) for more optimization tips.
+  </Accordion>
+  
+  <Accordion title="Memory leak warnings">
+    **Symptoms:**
+    ```
+    Warning: Can't perform a React state update on an unmounted component
+    ```
+    
+    **Cause:** Event listeners not cleaned up
+    
+    **Solution:**
+    
+    ```tsx
+    useEffect(() => {
+      const handleChange = (payload: YooptaEventChangePayload) => {
+        console.log('Changed:', payload);
+      };
+      
+      editor.on('change', handleChange);
+      
+      // Cleanup
+      return () => {
+        editor.off('change', handleChange);
+      };
+    }, [editor]);
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Plugin Issues
+
+<AccordionGroup>
+  <Accordion title="Custom plugin not working">
+    **Symptoms:** Custom plugin doesn't render or function correctly
+    
+    **Causes:**
+    - Incorrect plugin structure
+    - Missing required properties
+    - Plugin not registered
+    
+    **Solution:** Verify plugin structure:
+    
+    ```tsx
+    import type { Plugin, SlateElement } from '@yoopta/editor';
+    
+    type MyElementMap = {
+      'my-element': SlateElement<'my-element', { nodeType: 'block' }>;
+    };
+    
+    const MyPlugin: Plugin<MyElementMap> = {
+      type: 'MyPlugin', // PascalCase for plugin type
+      elements: {
+        'my-element': { // kebab-case for element type
+          render: (props) => <div {...props.attributes}>{props.children}</div>,
+          props: { nodeType: 'block' },
+        },
+      },
+      options: {
+        display: {
+          title: 'My Plugin',
+          description: 'My custom plugin',
+        },
+      },
+    };
+    
+    // Register plugin
+    const PLUGINS = [MyPlugin, /* ... */];
+    ```
+  </Accordion>
+  
+  <Accordion title="Plugin appears in slash menu but doesn't insert">
+    **Symptoms:** Plugin shows in menu but clicking it does nothing
+    
+    **Cause:** Missing `beforeCreate` lifecycle or invalid element structure
+    
+    **Solution:**
+    
+    ```tsx
+    const MyPlugin: Plugin<MyElementMap> = {
+      type: 'MyPlugin',
+      elements: { /* ... */ },
+      lifecycle: {
+        beforeCreate: (editor) => {
+          // Return initial element structure
+          return editor.y('my-element', {
+            children: [editor.y.text('')],
+          });
+        },
+      },
+    };
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Browser-Specific Issues
+
+<AccordionGroup>
+  <Accordion title="Issues in Safari">
+    **Symptoms:** Toolbar clicks don't work, focus issues, or rendering problems
+    
+    **Cause:** Safari-specific event handling differences
+    
+    **Status:** Fixed in v6.0.0-beta.18+
+    
+    **Solution:** Update to latest version:
+    ```bash
+    npm install @yoopta/editor@latest @yoopta/ui@latest
+    ```
+  </Accordion>
+  
+  <Accordion title="Copy/paste not working">
+    **Symptoms:** Cannot copy or paste content
+    
+    **Causes:**
+    - Browser permissions
+    - Clipboard API not available
+    - HTTPS required
+    
+    **Solutions:**
+    
+    1. Use HTTPS (required for Clipboard API):
+       ```
+       https://localhost:3000
+       ```
+    
+    2. Check browser permissions for clipboard access
+    
+    3. Fallback for older browsers:
+       ```tsx
+       // Yoopta handles this automatically
+       // Ensure you're on latest version
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Build & Deployment
+
+<AccordionGroup>
+  <Accordion title="Build fails with 'process is not defined'">
+    **Symptoms:**
+    ```
+    ReferenceError: process is not defined
+    ```
+    
+    **Cause:** Server-side rendering (SSR) issue
+    
+    **Solution for Next.js:**
+    
+    ```tsx
+    'use client'; // Add at top of file
+    
+    import dynamic from 'next/dynamic';
+    
+    // Lazy load editor to avoid SSR
+    const Editor = dynamic(
+      () => import('./Editor'),
+      { ssr: false }
+    );
+    
+    export default function Page() {
+      return <Editor />;
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Large bundle size">
+    **Symptoms:** Build size larger than expected
+    
+    **Causes:**
+    - Including unused plugins
+    - Not using tree-shaking
+    
+    **Solutions:**
+    
+    1. Only import plugins you use:
+       ```tsx
+       // Good: Specific imports
+       import HeadingOne from '@yoopta/headings/HeadingOne';
+       
+       // Bad: Imports all headings
+       import * as Headings from '@yoopta/headings';
+       ```
+    
+    2. Analyze bundle:
+       ```bash
+       npm run build -- --analyze
+       ```
+    
+    3. Use dynamic imports for heavy plugins:
+       ```tsx
+       const CodePlugin = lazy(() => import('@yoopta/code'));
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Getting Further Help
+
+If your issue isn't covered here:
+
+1. **Search existing issues**: [GitHub Issues](https://github.com/Darginec05/Yoopta-Editor/issues)
+2. **Ask the community**: [GitHub Discussions](https://github.com/Darginec05/Yoopta-Editor/discussions)
+3. **Check examples**: [Example implementations](https://github.com/Darginec05/Yoopta-Editor/tree/main/web/next-app-example)
+4. **Report a bug**: [Create an issue](https://github.com/Darginec05/Yoopta-Editor/issues/new)
+
+### When Reporting Issues
+
+Please include:
+
+- Yoopta Editor version
+- React version
+- Browser and OS
+- Minimal reproduction code
+- Steps to reproduce
+- Expected vs actual behavior
+- Console errors (if any)
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Migration Guide" href="/guides/migration" icon="arrow-right">
+    Migrate from older versions
+  </Card>
+  <Card title="Performance" href="/guides/performance" icon="gauge-high">
+    Optimize editor performance
+  </Card>
+</CardGroup>

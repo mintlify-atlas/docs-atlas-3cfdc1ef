@@ -1,0 +1,181 @@
+---
+title: Introduction to Yoopta Editor
+description: A powerful, open-source rich-text editor for React with a headless core and 20+ ready-made plugins
+---
+
+# Introduction to Yoopta Editor
+
+Yoopta Editor is a free, open-source rich-text editor built for React applications. Create editors as powerful as Notion, Craft, or Medium — or go further and build a CMS, landing page builder, or website builder on top of it.
+
+<Card
+  title="Why Yoopta?"
+  icon="heart"
+>
+  Built from real pain — no more wrestling with complex APIs, fighting opinionated UI, or writing glue code. Yoopta gives you a **headless core** for full control, **20+ ready-made plugins**, and **pre-built UI components** so you can launch quickly.
+</Card>
+
+## Key benefits
+
+<CardGroup cols={2}>
+  <Card
+    title="Headless core"
+    icon="cube"
+  >
+    Full control over UI with optional pre-built theme presets (`@yoopta/themes-shadcn` available now, `@yoopta/themes-material` coming soon)
+  </Card>
+  
+  <Card
+    title="20+ plugins ready"
+    icon="puzzle-piece"
+  >
+    Paragraph, headings, lists, code, image, video, table, callout, accordion, tabs, steps, divider, embed, file, link, mention, carousel, and more
+  </Card>
+  
+  <Card
+    title="Pre-built UI components"
+    icon="swatchbook"
+  >
+    FloatingToolbar, SlashCommandMenu, BlockOptions, FloatingBlockActions — get started without building everything from scratch
+  </Card>
+  
+  <Card
+    title="Powerful APIs"
+    icon="code"
+  >
+    Programmatic control with Blocks, Elements, and Marks APIs. Insert, update, delete blocks and elements with ease
+  </Card>
+</CardGroup>
+
+## Features
+
+<AccordionGroup>
+  <Accordion title="Core features">
+    - **Easy setup** — Sensible defaults; pass plugins and marks to `createYooptaEditor`, then render `<YooptaEditor />`
+    - **TypeScript support** — Full type definitions for editor, blocks, elements, and plugins
+    - **Undo/redo** — Built-in history with `editor.undo()` / `editor.redo()`
+    - **Keyboard shortcuts** — Customizable hotkeys; Tab/Shift+Tab for indent/outdent
+    - **Read-only mode** — Use the same editor instance for viewing or editing
+  </Accordion>
+
+  <Accordion title="Editing experience">
+    - **Drag and drop** — Reorder blocks with nested depth support
+    - **Selection box** — Multi-block selection for copy, delete, or bulk operations
+    - **Slash command** — Type `/` for quick block insertion
+    - **Inline elements** — Links, @mentions, and custom inline nodes within text
+    - **Action menu** — Floating block actions (+, drag handle, block options)
+  </Accordion>
+
+  <Accordion title="Export and collaboration">
+    - **Export formats** — HTML, Markdown, plain text, email template
+    - **Real-time collaboration** — Multi-user editing with Yjs CRDT, remote cursors, and presence awareness via `@yoopta/collaboration`
+    - **Events** — Listen to `change`, `focus`, `blur`, `path-change`, `block:copy` events
+  </Accordion>
+</AccordionGroup>
+
+## Quick example
+
+Get started with just a few lines of code:
+
+```tsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import Headings from '@yoopta/headings';
+import { Bold, Italic, Underline } from '@yoopta/marks';
+
+const PLUGINS = [Paragraph, Headings.HeadingOne, Headings.HeadingTwo];
+const MARKS = [Bold, Italic, Underline];
+
+export default function Editor() {
+  const editor = useMemo(
+    () => createYooptaEditor({ plugins: PLUGINS, marks: MARKS }),
+    []
+  );
+
+  return (
+    <YooptaEditor
+      editor={editor}
+      placeholder="Type / to open menu"
+      style={{ width: 750 }}
+    />
+  );
+}
+```
+
+## What you can build
+
+Yoopta Editor is flexible enough for many use cases:
+
+<CardGroup cols={2}>
+  <Card
+    title="Full-featured editors"
+    icon="file-pen"
+    href="https://yoopta.dev/examples/full-setup"
+  >
+    Complete editor with toolbar, slash menu, block actions, drag & drop, and mentions
+  </Card>
+  
+  <Card
+    title="CMS / Website builder"
+    icon="browser"
+    href="https://yoopta.dev/examples/cms"
+  >
+    Visual page builder with drag-and-drop blocks and live preview
+  </Card>
+  
+  <Card
+    title="Document editors"
+    icon="file-word"
+    href="https://yoopta.dev/examples/word-example"
+  >
+    Word-like editor with formatting, tables, and export capabilities
+  </Card>
+  
+  <Card
+    title="Email builders"
+    icon="envelope"
+    href="https://yoopta.dev/examples/email-builder"
+  >
+    Email composition with templates, signatures, and HTML export
+  </Card>
+</CardGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Installation"
+    icon="download"
+    href="/installation"
+  >
+    Install Yoopta Editor and its dependencies
+  </Card>
+  
+  <Card
+    title="Quick start"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Build your first editor in under 5 minutes
+  </Card>
+  
+  <Card
+    title="Examples"
+    icon="code"
+    href="https://yoopta.dev/examples/full-setup"
+  >
+    Explore live examples and demos
+  </Card>
+  
+  <Card
+    title="API reference"
+    icon="book"
+    href="/api-reference"
+  >
+    Learn about the editor API and methods
+  </Card>
+</CardGroup>
+
+<Note>
+  If Yoopta saves you time, consider [starring the repo](https://github.com/Darginec05/Yoopta-Editor) or [sponsoring the project](https://github.com/sponsors/Darginec05). It keeps the project alive and helps fund continued development.
+</Note>

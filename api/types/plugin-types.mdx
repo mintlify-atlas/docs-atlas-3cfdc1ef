@@ -1,0 +1,486 @@
+---
+title: 'Plugin Types'
+description: 'TypeScript types for creating and configuring Yoopta Editor plugins'
+icon: 'plug'
+---
+
+## Overview
+
+Plugin types define the structure and behavior of content blocks in Yoopta Editor. This page documents the core types used to create plugins, configure elements, handle events, and extend editor functionality.
+
+## Plugin
+
+The main plugin type that defines a complete block plugin.
+
+```typescript
+type Plugin<
+  TElementMap extends Record<string, SlateElement>,
+  TPluginOptions = Record<string, unknown>,
+> = {
+  type: string;
+  extensions?: (slate: SlateEditor, editor: YooEditor, blockId: string) => SlateEditor;
+  commands?: Record<string, (editor: YooEditor, ...args: any[]) => any>;
+  elements: {
+    [K in keyof TElementMap]: PluginElement<Exclude<keyof TElementMap, K>, TElementMap[K]['props']>;
+  };
+  events?: PluginDOMEvents;
+  lifecycle?: PluginLifeCycleEvents;
+  options?: PluginOptions<TPluginOptions>;
+  parsers?: Partial<Record<PluginParserTypes, PluginParsers>>;
+};
+```
+
+### Plugin Properties
+
+<ResponseField name="type" type="string" required>
+  Unique identifier for the plugin in PascalCase (e.g., `"Paragraph"`, `"HeadingOne"`). This matches the block type in `YooptaBlockData`.
+</ResponseField>
+
+<ResponseField name="elements" type="PluginElementsMap" required>
+  Map of element types to their configuration. Defines the renderable elements that make up the block.
+</ResponseField>
+
+<ResponseField name="extensions" type="function">
+  Function to extend the Slate editor instance with custom behavior (e.g., handling void elements, normalizing content).
+  
+  ```typescript
+  extensions: (slate, editor, blockId) => {
+    const { isVoid } = slate;
+    slate.isVoid = (element) => {
+      return element.type === 'image' ? true : isVoid(element);
+    };
+    return slate;
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="commands" type="Record<string, Function>">
+  Custom commands exposed by the plugin. Commands can be called via the editor instance.
+  
+  ```typescript
+  commands: {
+    insertImage: (editor, options) => {
+      // Implementation
+    }
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="events" type="PluginDOMEvents">
+  DOM event handlers for the plugin (keyboard, mouse, etc.). See [PluginDOMEvents](#plugindomevents).
+</ResponseField>
+
+<ResponseField name="lifecycle" type="PluginLifeCycleEvents">
+  Lifecycle hooks called at specific points in the block's lifecycle. See [PluginLifeCycleEvents](#pluginlifecycleevents).
+</ResponseField>
+
+<ResponseField name="options" type="PluginOptions<T>">
+  Plugin configuration including display info, shortcuts, and HTML attributes. See [PluginOptions](#pluginoptions).
+</ResponseField>
+
+<ResponseField name="parsers" type="Record<string, PluginParsers>">
+  Serialization and deserialization functions for HTML, Markdown, and email formats. See [PluginParsers](#pluginparsers).
+</ResponseField>
+
+## PluginElement
+
+Defines a single element type within a plugin.
+
+```typescript
+type PluginElement<TKeys, T> = {
+  render?: (props: PluginElementRenderProps) => JSX.Element;
+  props?: PluginElementProps<T>;
+  asRoot?: boolean;
+  children?: TKeys[];
+  injectElementsFromPlugins?: string[];
+  rootPlugin?: string;
+  placeholder?: string;
+};
+```
+
+### PluginElement Properties
+
+<ResponseField name="render" type="function">
+  React component to render the element. Receives props including `element`, `children`, `attributes`, and `blockId`.
+  
+  ```typescript
+  render: (props) => {
+    return (
+      <div {...props.attributes}>
+        {props.children}
+      </div>
+    );
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="props" type="PluginElementProps<T>">
+  Default properties for the element, including `nodeType` and custom properties.
+  
+  ```typescript
+  props: {
+    nodeType: 'block',
+    customProp: 'default value'
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="asRoot" type="boolean">
+  Whether this element should be the root element when the block is created.
+</ResponseField>
+
+<ResponseField name="children" type="string[]">
+  Array of allowed child element types. Used for validation and structure.
+</ResponseField>
+
+<ResponseField name="injectElementsFromPlugins" type="string[]">
+  Array of plugin types whose elements should be injectable into this element.
+</ResponseField>
+
+<ResponseField name="rootPlugin" type="string">
+  Reference to the parent plugin type if this element belongs to a different plugin.
+</ResponseField>
+
+<ResponseField name="placeholder" type="string">
+  Placeholder text shown when the element is empty (leaf elements only).
+</ResponseField>
+
+## PluginElementsMap
+
+Map of element types to their configurations.
+
+```typescript
+type PluginElementsMap<TKeys extends string = string, TProps = PluginDefaultProps> = {
+  [key in TKeys]: PluginElement<TKeys, TProps>;
+};
+```
+
+### Example
+
+```typescript
+const elements: PluginElementsMap = {
+  'paragraph': {
+    render: ParagraphRender,
+    props: { nodeType: 'block' }
+  },
+  'paragraph-link': {
+    render: LinkRender,
+    props: { nodeType: 'inline' }
+  }
+};
+```
+
+## PluginOptions
+
+Configuration options for a plugin.
+
+```typescript
+type PluginOptions<T> = Partial<{
+  display?: {
+    title?: string;
+    description?: string;
+    icon?: ReactNode;
+  };
+  shortcuts?: string[];
+  HTMLAttributes?: HTMLAttributes<HTMLElement>;
+} & T>;
+```
+
+### Properties
+
+<ResponseField name="display" type="object">
+  Display information shown in menus and UI.
+  
+  <Expandable title="display properties">
+    <ResponseField name="title" type="string">
+      Human-readable title (e.g., `"Paragraph"`)
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Description shown in slash command menu
+    </ResponseField>
+    <ResponseField name="icon" type="ReactNode">
+      Icon component or element
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="shortcuts" type="string[]">
+  Array of keyboard shortcuts that trigger this block type (e.g., `['mod+shift+7']`).
+</ResponseField>
+
+<ResponseField name="HTMLAttributes" type="HTMLAttributes<HTMLElement>">
+  Default HTML attributes applied to the rendered element.
+</ResponseField>
+
+### Example
+
+```typescript
+const options: PluginOptions<{}> = {
+  display: {
+    title: 'Heading 1',
+    description: 'Large section heading',
+    icon: <Heading1Icon />
+  },
+  shortcuts: ['mod+shift+1', '#'],
+  HTMLAttributes: {
+    className: 'heading-one',
+    spellCheck: true
+  }
+};
+```
+
+## PluginDOMEvents
+
+DOM event handlers for plugins.
+
+```typescript
+type PluginDOMEvents = {
+  [key in keyof EditorEventHandlers]: (
+    editor: YooEditor,
+    slate: SlateEditor,
+    options: PluginEventHandlerOptions,
+  ) => EditorEventHandlers[key] | void;
+};
+```
+
+### Common Events
+
+```typescript
+events: {
+  onKeyDown: (editor, slate, { hotkeys }) => (event) => {
+    if (hotkeys.isEnter(event)) {
+      event.preventDefault();
+      // Handle Enter key
+    }
+  },
+  
+  onPaste: (editor, slate) => (event) => {
+    // Handle paste event
+  },
+  
+  onDrop: (editor, slate) => (event) => {
+    // Handle drag and drop
+  }
+}
+```
+
+## PluginLifeCycleEvents
+
+Lifecycle hooks called at specific points.
+
+```typescript
+type PluginLifeCycleEvents = {
+  beforeCreate?: (editor: YooEditor) => SlateElement;
+  onCreate?: (editor: YooEditor, blockId: string) => void;
+  onDestroy?: (editor: YooEditor, blockId: string) => void;
+};
+```
+
+### Lifecycle Hooks
+
+<ResponseField name="beforeCreate" type="function">
+  Called before a block is created. Returns the initial element structure.
+  
+  ```typescript
+  beforeCreate: (editor) => {
+    return editor.y('paragraph', {
+      children: [editor.y.text('')]
+    });
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="onCreate" type="function">
+  Called after a block is created and inserted into the editor.
+  
+  ```typescript
+  onCreate: (editor, blockId) => {
+    console.log('Block created:', blockId);
+    // Focus the new block, initialize state, etc.
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="onDestroy" type="function">
+  Called before a block is removed from the editor.
+  
+  ```typescript
+  onDestroy: (editor, blockId) => {
+    console.log('Block destroyed:', blockId);
+    // Cleanup resources, save state, etc.
+  }
+  ```
+</ResponseField>
+
+## PluginParsers
+
+Serialization and deserialization functions.
+
+```typescript
+type PluginParsers = {
+  deserialize?: PluginDeserializeParser;
+  serialize?: PluginSerializeParser;
+};
+
+type PluginSerializeParser = (
+  element: SlateElement,
+  content: string,
+  blockMetaData?: YooptaBlockBaseMeta,
+) => string;
+
+type PluginDeserializeParser = {
+  nodeNames: string[];
+  parse?: (el: HTMLElement, editor: YooEditor) => SlateElement | YooptaBlockData[] | void;
+};
+```
+
+### Example Parsers
+
+```typescript
+parsers: {
+  html: {
+    deserialize: {
+      nodeNames: ['P'],
+      parse: (el, editor) => {
+        return editor.y('paragraph', {
+          children: [editor.y.text(el.textContent || '')]
+        });
+      }
+    },
+    serialize: (element, content) => {
+      return `<p>${content}</p>`;
+    }
+  },
+  markdown: {
+    serialize: (element, content) => {
+      return content; // Plain text for paragraphs
+    }
+  }
+}
+```
+
+## PluginElementRenderProps
+
+Props passed to element render functions.
+
+```typescript
+type PluginElementRenderProps = RenderSlateElementProps & {
+  blockId: string;
+  HTMLAttributes?: HTMLAttributes<HTMLElement>;
+};
+
+type RenderSlateElementProps = Omit<RenderElementProps, 'element'> & {
+  element: SlateElement;
+};
+```
+
+### Using Render Props
+
+```typescript
+const ParagraphRender = (props: PluginElementRenderProps) => {
+  const { element, children, attributes, blockId, HTMLAttributes } = props;
+  
+  return (
+    <p
+      {...attributes}
+      {...HTMLAttributes}
+      data-block-id={blockId}
+    >
+      {children}
+    </p>
+  );
+};
+```
+
+## NodeType Enum
+
+Defines element behavior types.
+
+```typescript
+enum NodeType {
+  Block = 'block',
+  Inline = 'inline',
+  Void = 'void',
+  InlineVoid = 'inlineVoid',
+}
+```
+
+## Complete Plugin Example
+
+```typescript
+import { Plugin } from '@yoopta/editor';
+
+const ParagraphPlugin: Plugin = {
+  type: 'Paragraph',
+  
+  elements: {
+    paragraph: {
+      render: ParagraphRender,
+      props: {
+        nodeType: 'block'
+      },
+      placeholder: 'Type "/" for commands...'
+    }
+  },
+  
+  options: {
+    display: {
+      title: 'Paragraph',
+      description: 'Basic text block',
+      icon: <ParagraphIcon />
+    },
+    shortcuts: ['p']
+  },
+  
+  events: {
+    onKeyDown: (editor, slate, { hotkeys }) => (event) => {
+      if (hotkeys.isEnter(event)) {
+        // Handle Enter key
+      }
+    }
+  },
+  
+  parsers: {
+    html: {
+      deserialize: {
+        nodeNames: ['P'],
+        parse: (el, editor) => {
+          return editor.y('paragraph', {
+            children: [editor.y.text(el.textContent || '')]
+          });
+        }
+      },
+      serialize: (element, content) => `<p>${content}</p>`
+    }
+  }
+};
+```
+
+## Type Imports
+
+```typescript
+import type {
+  Plugin,
+  PluginElement,
+  PluginElementsMap,
+  PluginOptions,
+  PluginDOMEvents,
+  PluginLifeCycleEvents,
+  PluginParsers,
+  PluginElementRenderProps,
+  PluginElementProps,
+  NodeType,
+} from '@yoopta/editor';
+```
+
+## Related Types
+
+- [SlateElement](/api/types/slate-element) - Element structure within blocks
+- [YooptaBlockData](/api/types/yoopta-block-data) - Block data structure
+- [Mark Types](/api/types/mark-types) - Text formatting types
+
+## See Also
+
+- [Custom Plugins](/advanced/custom-plugins) - Creating custom plugins
+- [Core Concepts: Plugins](/core/plugins) - Understanding the plugin system
+- [Plugins Overview](/plugins/overview) - Available built-in plugins

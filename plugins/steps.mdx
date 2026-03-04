@@ -1,0 +1,209 @@
+---
+title: Steps
+description: Step-by-step instructions
+icon: 'list-ol'
+---
+
+
+## Overview
+
+The Steps plugin creates numbered, step-by-step instruction blocks. Perfect for tutorials, guides, and sequential processes.
+
+
+## Installation
+
+```bash
+npm install @yoopta/steps
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Steps from '@yoopta/steps';
+
+const plugins = [Steps];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **Numbered Steps**: Automatic step numbering
+- **Structured Content**: Each step has a heading and content area
+- **Keyboard Navigation**: Full keyboard support
+- **HTML Serialization**: Clean HTML output
+- **Shortcuts**: Type `steps` to insert
+
+## Structure
+
+The Steps block consists of nested elements:
+
+```
+step-container
+└── step-list
+    └── step-list-item (multiple, props: order)
+        ├── step-list-item-heading
+        └── step-list-item-content
+```
+
+## Configuration
+
+```jsx
+import Steps from '@yoopta/steps';
+
+const plugins = [Steps];
+```
+
+## Options
+
+<ResponseField name="display" type="object">
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" default="Steps">
+      Display title in UI menus
+    </ResponseField>
+    <ResponseField name="description" type="string" default="Create step-by-step instructions">
+      Description shown in menus
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="shortcuts" type="string[]" default="['steps']">
+  Keyboard shortcuts to trigger the plugin in slash menu
+</ResponseField>
+
+## Element Props
+
+<ResponseField name="step-list-item.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="order" type="number">
+      Step number (1-indexed)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+Steps commands are available via `StepsCommands`.
+
+### insertSteps
+
+Insert a new Steps block.
+
+```typescript
+import Steps, { StepsCommands } from '@yoopta/steps';
+
+StepsCommands.insertSteps(editor, {
+  items: 3,
+  at: 0,
+  focus: true,
+});
+```
+
+<ParamField path="items" type="number" default="1">
+  Number of step items to create initially
+</ParamField>
+
+<ParamField path="at" type="YooptaPathIndex">
+  Index where to insert the block
+</ParamField>
+
+<ParamField path="focus" type="boolean">
+  Whether to focus the new block after insert
+</ParamField>
+
+### buildStepsElements
+
+Build steps element structure (used internally).
+
+```typescript
+import { StepsCommands } from '@yoopta/steps';
+
+const stepsElement = StepsCommands.buildStepsElements(editor, {
+  items: 3,
+});
+```
+
+### deleteSteps
+
+Delete a steps block.
+
+```typescript
+import { StepsCommands } from '@yoopta/steps';
+
+StepsCommands.deleteSteps(editor, blockId);
+```
+
+## Block Operations
+
+You can also use the generic Blocks API:
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Delete
+Blocks.deleteBlock(editor, { blockId });
+
+// Update block meta
+Blocks.updateBlock(editor, { blockId, meta: { align: 'left' } });
+```
+
+## Element Operations
+
+Use the Elements API to manipulate steps:
+
+```typescript
+import { Elements } from '@yoopta/editor';
+
+// Insert new step
+Elements.insertElement(editor, {
+  blockId,
+  type: 'step-list-item',
+  props: { order: 4 },
+  at: 'next',
+  focus: true,
+});
+
+// Update step order
+Elements.updateElement(editor, {
+  blockId,
+  type: 'step-list-item',
+  props: { order: 2 },
+  path: stepItemPath,
+});
+
+// Delete step
+Elements.deleteElement(editor, {
+  blockId,
+  type: 'step-list-item',
+  path: stepItemPath,
+});
+```
+
+## Keyboard Behavior
+
+- **Enter** in heading: moves focus to content area
+- **Enter** in content: inserts a new step after the current one
+- **Backspace** in empty heading: removes the step (or deletes the block if it's the only step)
+- **Backspace** in empty content: prevented to preserve structure
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: `<div>` or `<ol>` with step structure
+- **Serialize**: Steps block → `<div>` with ordered list structure and step metadata
+
+### Email
+
+- **Serialize**: Table-based layout with numbered steps for email clients
+
+## Related
+
+- [Lists](/plugins/lists) — Ordered and unordered lists
+- [Accordion](/plugins/accordion) — Collapsible sections
+- [Tabs](/plugins/tabs) — Tabbed content

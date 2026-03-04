@@ -1,0 +1,456 @@
+---
+title: 'Mark Types'
+description: 'TypeScript types for text formatting marks in Yoopta Editor'
+icon: 'text'
+---
+
+## Overview
+
+Mark types define text-level formatting in Yoopta Editor. Marks are applied to text nodes within elements to add styling like bold, italic, underline, and custom formatting. This page documents the types used to create and manage marks.
+
+## YooptaMark
+
+The main type for defining a mark.
+
+```typescript
+type YooptaMark<TProps> = {
+  type: string;
+  hotkey?: string;
+  render: (props: TProps) => JSX.Element;
+};
+```
+
+### Properties
+
+<ResponseField name="type" type="string" required>
+  Unique identifier for the mark (e.g., `"bold"`, `"italic"`, `"highlight"`). This should match the property name used in text nodes.
+</ResponseField>
+
+<ResponseField name="hotkey" type="string">
+  Keyboard shortcut to toggle the mark. Uses the same format as plugin shortcuts:
+  - `"mod+b"` - Cmd/Ctrl + B
+  - `"mod+i"` - Cmd/Ctrl + I
+  - `"mod+shift+h"` - Cmd/Ctrl + Shift + H
+</ResponseField>
+
+<ResponseField name="render" type="function" required>
+  React component to render the mark. Receives props specific to the mark type, including `children` and mark-specific properties.
+  
+  ```typescript
+  render: (props) => {
+    return <strong>{props.children}</strong>;
+  }
+  ```
+</ResponseField>
+
+## YooptaMarkParams
+
+Parameters for creating a mark using `createYooptaMark`.
+
+```typescript
+type YooptaMarkParams<TProps> = {
+  type: string;
+  hotkey?: string;
+  render: (props: TProps) => JSX.Element;
+};
+```
+
+Identical to `YooptaMark`, used as input to the `createYooptaMark` function.
+
+## SlateElementTextNode
+
+Text node structure with mark properties.
+
+```typescript
+type SlateElementTextNode = {
+  text: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  code?: boolean;
+  strike?: boolean;
+  highlight?: any;
+};
+```
+
+### Properties
+
+<ResponseField name="text" type="string" required>
+  The actual text content.
+</ResponseField>
+
+<ResponseField name="bold" type="boolean">
+  Bold formatting mark.
+</ResponseField>
+
+<ResponseField name="italic" type="boolean">
+  Italic formatting mark.
+</ResponseField>
+
+<ResponseField name="underline" type="boolean">
+  Underline formatting mark.
+</ResponseField>
+
+<ResponseField name="code" type="boolean">
+  Inline code formatting mark.
+</ResponseField>
+
+<ResponseField name="strike" type="boolean">
+  Strikethrough formatting mark.
+</ResponseField>
+
+<ResponseField name="highlight" type="any">
+  Highlight mark, typically with color information.
+  
+  ```typescript
+  { color: '#ffff00', backgroundColor: '#ffff00' }
+  ```
+</ResponseField>
+
+## TextFormat
+
+Runtime representation of a mark with active state and methods.
+
+```typescript
+type TextFormat = {
+  type: string;
+  hotkey?: string;
+  getValue: () => null | any;
+  isActive: () => boolean;
+  toggle: () => void;
+  update: (props?: any) => void;
+};
+```
+
+### Properties
+
+<ResponseField name="type" type="string" required>
+  Mark type identifier.
+</ResponseField>
+
+<ResponseField name="hotkey" type="string">
+  Keyboard shortcut for the mark.
+</ResponseField>
+
+<ResponseField name="getValue" type="function" required>
+  Returns the current value of the mark at the selection, or `null` if not active.
+  
+  ```typescript
+  const value = editor.formats.bold.getValue();
+  // Returns: true | null
+  ```
+</ResponseField>
+
+<ResponseField name="isActive" type="function" required>
+  Returns `true` if the mark is active at the current selection.
+  
+  ```typescript
+  const isBold = editor.formats.bold.isActive();
+  ```
+</ResponseField>
+
+<ResponseField name="toggle" type="function" required>
+  Toggles the mark on/off at the current selection.
+  
+  ```typescript
+  editor.formats.bold.toggle();
+  ```
+</ResponseField>
+
+<ResponseField name="update" type="function" required>
+  Updates the mark with new properties.
+  
+  ```typescript
+  editor.formats.highlight.update({
+    color: '#ff0000',
+    backgroundColor: '#ffff00'
+  });
+  ```
+</ResponseField>
+
+## YooptaMarkProps
+
+Props passed to mark render functions.
+
+```typescript
+type YooptaMarkProps<K extends string, V> = {
+  children: RenderLeafProps['children'];
+  leaf: ExtendedLeaf<K, V>;
+};
+```
+
+### Properties
+
+<ResponseField name="children" type="ReactNode" required>
+  The text content to be wrapped by the mark.
+</ResponseField>
+
+<ResponseField name="leaf" type="ExtendedLeaf<K, V>" required>
+  The leaf node containing text and all active marks.
+</ResponseField>
+
+## ExtendedLeaf
+
+Extended text node with mark properties.
+
+```typescript
+type ExtendedLeaf<K extends string, V> = RenderLeafProps['leaf'] & LeafFormats<K, V> & {
+  withPlaceholder?: boolean;
+  elementPlaceholder?: string;
+};
+```
+
+## Creating Marks
+
+### Using createYooptaMark
+
+```typescript
+import { createYooptaMark } from '@yoopta/editor';
+
+const BoldMark = createYooptaMark({
+  type: 'bold',
+  hotkey: 'mod+b',
+  render: ({ children }) => <strong>{children}</strong>,
+});
+
+const ItalicMark = createYooptaMark({
+  type: 'italic',
+  hotkey: 'mod+i',
+  render: ({ children }) => <em>{children}</em>,
+});
+
+const CodeMark = createYooptaMark({
+  type: 'code',
+  hotkey: 'mod+e',
+  render: ({ children }) => <code>{children}</code>,
+});
+```
+
+### Custom Mark with Properties
+
+```typescript
+type HighlightProps = {
+  children: React.ReactNode;
+  leaf: {
+    text: string;
+    highlight?: {
+      color?: string;
+      backgroundColor?: string;
+    };
+  };
+};
+
+const HighlightMark = createYooptaMark<HighlightProps>({
+  type: 'highlight',
+  hotkey: 'mod+shift+h',
+  render: ({ children, leaf }) => {
+    const style = {
+      color: leaf.highlight?.color || '#000',
+      backgroundColor: leaf.highlight?.backgroundColor || '#ffff00',
+    };
+    
+    return <mark style={style}>{children}</mark>;
+  },
+});
+```
+
+## Using Marks
+
+### Registering Marks
+
+```typescript
+import { createYooptaEditor } from '@yoopta/editor';
+import { BoldMark, ItalicMark, UnderlineMark } from '@yoopta/marks';
+
+const editor = createYooptaEditor({
+  plugins,
+  marks: [BoldMark, ItalicMark, UnderlineMark],
+});
+```
+
+### Accessing Marks at Runtime
+
+```typescript
+// Access through editor.formats
+const formats = editor.formats;
+
+// Toggle bold
+formats.bold.toggle();
+
+// Check if italic is active
+if (formats.italic.isActive()) {
+  console.log('Text is italic');
+}
+
+// Get highlight value
+const highlightValue = formats.highlight.getValue();
+```
+
+### Using Marks API
+
+```typescript
+import { Marks } from '@yoopta/editor';
+
+// Update marks for specific blocks
+Marks.update(editor, {
+  type: 'highlight',
+  value: { 
+    color: '#000',
+    backgroundColor: '#ffff00' 
+  },
+  at: [0, 1, 2], // Block indices to apply to
+});
+```
+
+### Creating Text with Marks
+
+```typescript
+// Using editor.y.text
+const boldText = editor.y.text('Bold text', { bold: true });
+const italicText = editor.y.text('Italic text', { italic: true });
+const styledText = editor.y.text('Styled text', {
+  bold: true,
+  italic: true,
+  underline: true,
+});
+
+// Create element with marked text
+const paragraph = editor.y('paragraph', {
+  children: [
+    editor.y.text('Normal text '),
+    editor.y.text('bold', { bold: true }),
+    editor.y.text(' and '),
+    editor.y.text('italic', { italic: true }),
+  ],
+});
+```
+
+## Built-in Marks
+
+Yoopta Editor provides standard marks through `@yoopta/marks`:
+
+```typescript
+import {
+  BoldMark,        // Bold text (mod+b)
+  ItalicMark,      // Italic text (mod+i)
+  UnderlineMark,   // Underlined text (mod+u)
+  StrikeMark,      // Strikethrough text (mod+shift+s)
+  CodeMark,        // Inline code (mod+e)
+  HighlightMark,   // Highlighted text (mod+shift+h)
+} from '@yoopta/marks';
+```
+
+## Mark Rendering Example
+
+```typescript
+const CustomHighlightMark = createYooptaMark<{
+  children: React.ReactNode;
+  leaf: {
+    text: string;
+    highlight?: {
+      color?: string;
+      backgroundColor?: string;
+    };
+  };
+}>({
+  type: 'highlight',
+  hotkey: 'mod+shift+h',
+  render: ({ children, leaf }) => {
+    if (!leaf.highlight) return <>{children}</>;
+    
+    return (
+      <mark
+        style={{
+          color: leaf.highlight.color,
+          backgroundColor: leaf.highlight.backgroundColor,
+          padding: '2px 4px',
+          borderRadius: '3px',
+        }}
+      >
+        {children}
+      </mark>
+    );
+  },
+});
+```
+
+## Text Node with Multiple Marks
+
+```typescript
+const textNode: SlateElementTextNode = {
+  text: 'Important note',
+  bold: true,
+  italic: true,
+  highlight: {
+    color: '#000',
+    backgroundColor: '#ffff00',
+  },
+};
+
+// When rendered, this text will be bold, italic, and highlighted
+```
+
+## Toolbar Integration
+
+```typescript
+import { useYooptaEditor } from '@yoopta/editor';
+
+function FormatToolbar() {
+  const editor = useYooptaEditor();
+  
+  return (
+    <div className="toolbar">
+      <button
+        onClick={() => editor.formats.bold.toggle()}
+        className={editor.formats.bold.isActive() ? 'active' : ''}
+      >
+        <BoldIcon />
+      </button>
+      
+      <button
+        onClick={() => editor.formats.italic.toggle()}
+        className={editor.formats.italic.isActive() ? 'active' : ''}
+      >
+        <ItalicIcon />
+      </button>
+      
+      <button
+        onClick={() => editor.formats.highlight.update({
+          color: '#000',
+          backgroundColor: '#ffff00',
+        })}
+      >
+        <HighlightIcon />
+      </button>
+    </div>
+  );
+}
+```
+
+## Type Imports
+
+```typescript
+import type {
+  YooptaMark,
+  YooptaMarkParams,
+  YooptaMarkProps,
+  TextFormat,
+  SlateElementTextNode,
+  ExtendedLeaf,
+} from '@yoopta/editor';
+
+import { createYooptaMark } from '@yoopta/editor';
+```
+
+## Related Types
+
+- [SlateElement](/api/types/slate-element) - Element structure containing text nodes
+- [Plugin Types](/api/types/plugin-types) - Plugin configuration types
+- [YooptaBlockData](/api/types/yoopta-block-data) - Block structure
+
+## See Also
+
+- [Marks API](/api/marks-api) - Methods for working with marks
+- [Core Concepts: Marks](/core/marks) - Understanding the mark system
+- [Custom Marks](/advanced/custom-marks) - Creating custom mark types
+- [Floating Toolbar](/ui/floating-toolbar) - UI for applying marks

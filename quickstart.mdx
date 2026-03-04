@@ -1,80 +1,588 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick start
+description: Build your first Yoopta Editor in under 5 minutes with this step-by-step guide
 ---
 
-## Get started in three steps
+# Quick start
 
-Get your documentation site running locally and make your first customization.
+Get a working Yoopta Editor up and running in under 5 minutes. This guide will walk you through creating a basic editor with essential plugins and text formatting.
 
-### Step 1: Set up your local environment
+## Step 1: Install dependencies
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+If you haven't already, install the required packages:
+
+<CodeGroup>
+
+```bash npm
+npm install slate slate-react slate-dom @yoopta/editor @yoopta/paragraph @yoopta/headings @yoopta/marks
+```
+
+```bash yarn
+yarn add slate slate-react slate-dom @yoopta/editor @yoopta/paragraph @yoopta/headings @yoopta/marks
+```
+
+```bash pnpm
+pnpm add slate slate-react slate-dom @yoopta/editor @yoopta/paragraph @yoopta/headings @yoopta/marks
+```
+
+</CodeGroup>
+
+## Step 2: Create your first editor
+
+Create a new file `Editor.tsx` (or `.jsx` if not using TypeScript):
+
+```tsx Editor.tsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor, type YooptaContentValue } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import Headings from '@yoopta/headings';
+import { Bold, Italic, Underline, Strike, CodeMark, Highlight } from '@yoopta/marks';
+
+const PLUGINS = [
+  Paragraph,
+  Headings.HeadingOne,
+  Headings.HeadingTwo,
+  Headings.HeadingThree,
+];
+
+const MARKS = [Bold, Italic, Underline, Strike, CodeMark, Highlight];
+
+export default function Editor() {
+  const editor = useMemo(
+    () => createYooptaEditor({ plugins: PLUGINS, marks: MARKS }),
+    []
+  );
+
+  return (
+    <YooptaEditor
+      editor={editor}
+      placeholder="Type / to open menu"
+      style={{ width: 750, paddingBottom: 100 }}
+      onChange={(value) => console.log('Content changed:', value)}
+    />
+  );
+}
+```
+
+<Steps>
+  <Step title="Import dependencies">
+    Import the core editor, plugins you want to use, and text formatting marks.
+  </Step>
+  
+  <Step title="Define plugins and marks">
+    Create arrays of plugins and marks. Note that `Headings` exports multiple plugins: `HeadingOne`, `HeadingTwo`, `HeadingThree`.
+  </Step>
+  
+  <Step title="Create editor instance">
+    Use `createYooptaEditor()` with your plugins and marks. Wrap it in `useMemo()` to ensure the editor instance is stable across re-renders.
+  </Step>
+  
+  <Step title="Render YooptaEditor">
+    Render the `<YooptaEditor>` component with the editor instance. Add a placeholder and handle content changes with `onChange`.
+  </Step>
+</Steps>
+
+## Step 3: Test your editor
+
+That's it! You now have a working editor. Try these interactions:
+
+1. **Type text** - Start typing to create paragraphs
+2. **Use keyboard shortcuts**:
+   - `Cmd/Ctrl + B` for **bold**
+   - `Cmd/Ctrl + I` for _italic_
+   - `Cmd/Ctrl + U` for underline
+3. **Type `/`** - Opens the slash command menu (more on this below)
+4. **Press Enter** - Creates a new paragraph
+
+## Add more plugins
+
+Let's enhance the editor with more block types:
+
+```tsx Editor.tsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import Headings from '@yoopta/headings';
+import { NumberedList, BulletedList, TodoList } from '@yoopta/lists';
+import Blockquote from '@yoopta/blockquote';
+import Code from '@yoopta/code';
+import Divider from '@yoopta/divider';
+import { Bold, Italic, Underline, Strike, CodeMark, Highlight } from '@yoopta/marks';
+
+const PLUGINS = [
+  Paragraph,
+  Headings.HeadingOne,
+  Headings.HeadingTwo,
+  Headings.HeadingThree,
+  NumberedList,
+  BulletedList,
+  TodoList,
+  Blockquote,
+  Code.Code,
+  Divider,
+];
+
+const MARKS = [Bold, Italic, Underline, Strike, CodeMark, Highlight];
+
+export default function Editor() {
+  const editor = useMemo(
+    () => createYooptaEditor({ plugins: PLUGINS, marks: MARKS }),
+    []
+  );
+
+  return (
+    <YooptaEditor
+      editor={editor}
+      placeholder="Type / to open menu"
+      style={{ width: 750, paddingBottom: 100 }}
+      autoFocus
+    />
+  );
+}
+```
+
+<Note>
+  The `Code` plugin exports two plugins: `Code.Code` for code blocks and `Code.CodeGroup` for grouped code blocks with tabs.
+</Note>
+
+## Add UI components
+
+For a complete editing experience, add the floating toolbar and slash menu:
+
+<Steps>
+  <Step title="Install @yoopta/ui">
+    ```bash
+    npm install @yoopta/ui
+    ```
+  </Step>
+  
+  <Step title="Import UI components">
+    ```tsx
+    import { FloatingToolbar, SlashCommandMenu } from '@yoopta/ui';
+    ```
+  </Step>
+  
+  <Step title="Add components as children">
+    UI components must be children of `<YooptaEditor>` so they can access the editor context.
+  </Step>
+</Steps>
+
+Here's the complete example with UI components:
+
+```tsx Editor.tsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import Headings from '@yoopta/headings';
+import { NumberedList, BulletedList, TodoList } from '@yoopta/lists';
+import Blockquote from '@yoopta/blockquote';
+import Code from '@yoopta/code';
+import { Bold, Italic, Underline, Strike, CodeMark, Highlight } from '@yoopta/marks';
+import { FloatingToolbar, SlashCommandMenu } from '@yoopta/ui';
+
+const PLUGINS = [
+  Paragraph,
+  Headings.HeadingOne,
+  Headings.HeadingTwo,
+  Headings.HeadingThree,
+  NumberedList,
+  BulletedList,
+  TodoList,
+  Blockquote,
+  Code.Code,
+];
+
+const MARKS = [Bold, Italic, Underline, Strike, CodeMark, Highlight];
+
+export default function Editor() {
+  const editor = useMemo(
+    () => createYooptaEditor({ plugins: PLUGINS, marks: MARKS }),
+    []
+  );
+
+  return (
+    <YooptaEditor
+      editor={editor}
+      placeholder="Type / to open menu"
+      style={{ width: 750, paddingBottom: 100 }}
+      autoFocus
+    >
+      <FloatingToolbar />
+      <SlashCommandMenu />
+    </YooptaEditor>
+  );
+}
+```
+
+## Apply a theme
+
+By default, Yoopta is headless. For pre-styled blocks, apply a theme:
+
+<Steps>
+  <Step title="Install theme package">
+    ```bash
+    npm install @yoopta/themes-shadcn
+    ```
+  </Step>
+  
+  <Step title="Apply theme to all plugins">
+    ```tsx
+    import { applyTheme } from '@yoopta/themes-shadcn';
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    const editor = useMemo(
+      () => createYooptaEditor({ 
+        plugins: applyTheme(PLUGINS), 
+        marks: MARKS 
+      }),
+      []
+    );
+    ```
+  </Step>
+</Steps>
+
+Complete example with theme:
+
+```tsx Editor.tsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import Headings from '@yoopta/headings';
+import Blockquote from '@yoopta/blockquote';
+import Callout from '@yoopta/callout';
+import { Bold, Italic, Underline, Strike, CodeMark, Highlight } from '@yoopta/marks';
+import { applyTheme } from '@yoopta/themes-shadcn';
+import { FloatingToolbar, SlashCommandMenu } from '@yoopta/ui';
+
+const PLUGINS = [
+  Paragraph,
+  Headings.HeadingOne,
+  Headings.HeadingTwo,
+  Headings.HeadingThree,
+  Blockquote,
+  Callout,
+];
+
+const MARKS = [Bold, Italic, Underline, Strike, CodeMark, Highlight];
+
+export default function Editor() {
+  const editor = useMemo(
+    () => createYooptaEditor({ 
+      plugins: applyTheme(PLUGINS), 
+      marks: MARKS 
+    }),
+    []
+  );
+
+  return (
+    <YooptaEditor
+      editor={editor}
+      placeholder="Type / to open menu"
+      style={{ width: 750, paddingBottom: 100 }}
+      autoFocus
+    >
+      <FloatingToolbar />
+      <SlashCommandMenu />
+    </YooptaEditor>
+  );
+}
+```
+
+<Tip>
+  The `applyTheme()` function applies styled UI to all supported plugins. You can also apply themes to individual plugins using `plugin.extend({ elements: ThemeUI })`.
+</Tip>
+
+## Working with content
+
+### Get editor content
+
+Access the editor content in the `onChange` callback or programmatically:
+
+```tsx
+const onChange = (value: YooptaContentValue) => {
+  // Save to state, localStorage, or send to server
+  console.log('Content:', value);
+  localStorage.setItem('editorContent', JSON.stringify(value));
+};
+
+// Or get content programmatically
+const content = editor.getEditorValue();
+```
+
+### Set initial content
+
+Provide initial content when creating the editor:
+
+```tsx
+const initialValue = {
+  // Your content structure
+};
+
+const editor = useMemo(
+  () => createYooptaEditor({ 
+    plugins: PLUGINS, 
+    marks: MARKS,
+    value: initialValue,
+  }),
+  []
+);
+
+// Or set content later
+useEffect(() => {
+  const savedContent = localStorage.getItem('editorContent');
+  if (savedContent) {
+    editor.setEditorValue(JSON.parse(savedContent));
+  }
+}, [editor]);
+```
+
+### Export content
+
+Export editor content to different formats:
+
+```tsx
+// Get as HTML
+const html = editor.getHTML();
+
+// Get as Markdown
+const markdown = editor.getMarkdown();
+
+// Get as plain text
+const text = editor.getPlainText();
+```
+
+<Note>
+  For export functionality, install `@yoopta/exports`: `npm install @yoopta/exports`
+</Note>
+
+## Common use cases
+
+<Tabs>
+  <Tab title="With Next.js">
+    ```tsx app/editor/page.tsx
+    'use client';
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    import { useMemo } from 'react';
+    import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+    import Paragraph from '@yoopta/paragraph';
+    import Headings from '@yoopta/headings';
+    import { Bold, Italic } from '@yoopta/marks';
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    const PLUGINS = [Paragraph, Headings.HeadingOne, Headings.HeadingTwo];
+    const MARKS = [Bold, Italic];
+    
+    export default function EditorPage() {
+      const editor = useMemo(
+        () => createYooptaEditor({ plugins: PLUGINS, marks: MARKS }),
+        []
+      );
+    
+      return (
+        <div className="max-w-4xl mx-auto py-8">
+          <YooptaEditor
+            editor={editor}
+            placeholder="Start typing..."
+            style={{ width: '100%' }}
+            autoFocus
+          />
+        </div>
+      );
+    }
+    ```
+    
+    <Warning>
+      Don't forget to add `'use client'` at the top of your file when using Yoopta Editor in Next.js App Router.
+    </Warning>
+  </Tab>
+  
+  <Tab title="With TypeScript">
+    ```tsx Editor.tsx
+    import { useMemo } from 'react';
+    import YooptaEditor, { 
+      createYooptaEditor, 
+      type YooptaContentValue,
+      type YooEditor 
+    } from '@yoopta/editor';
+    import Paragraph from '@yoopta/paragraph';
+    import { Bold, Italic } from '@yoopta/marks';
+    
+    interface EditorProps {
+      initialValue?: YooptaContentValue;
+      onChange?: (value: YooptaContentValue) => void;
+    }
+    
+    export default function Editor({ initialValue, onChange }: EditorProps) {
+      const editor: YooEditor = useMemo(
+        () => createYooptaEditor({ 
+          plugins: [Paragraph], 
+          marks: [Bold, Italic],
+          value: initialValue,
+        }),
+        []
+      );
+    
+      return (
+        <YooptaEditor
+          editor={editor}
+          onChange={onChange}
+          placeholder="Type something..."
+          style={{ width: 750 }}
+        />
+      );
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Read-only mode">
+    ```tsx
+    import { useMemo, useState } from 'react';
+    import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+    import Paragraph from '@yoopta/paragraph';
+    
+    export default function Editor() {
+      const [readOnly, setReadOnly] = useState(false);
+      
+      const editor = useMemo(
+        () => createYooptaEditor({ 
+          plugins: [Paragraph],
+          readOnly,
+        }),
+        [readOnly]
+      );
+    
+      return (
+        <div>
+          <button onClick={() => setReadOnly(!readOnly)}>
+            {readOnly ? 'Edit' : 'Preview'}
+          </button>
+          
+          <YooptaEditor
+            editor={editor}
+            style={{ width: 750 }}
+          />
+        </div>
+      );
+    }
+    ```
+  </Tab>
+</Tabs>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+You now have a working Yoopta Editor! Here's what to explore next:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card
+    title="Configuration"
+    icon="gear"
+    href="/configuration"
+  >
+    Learn how to configure plugins and customize behavior
+  </Card>
+  
+  <Card
+    title="Plugins"
+    icon="puzzle-piece"
+    href="/plugins/overview"
+  >
+    Explore all available plugins and their options
+  </Card>
+  
+  <Card
+    title="UI components"
+    icon="swatchbook"
+    href="/ui/overview"
+  >
+    Add toolbars, menus, and other UI components
+  </Card>
+  
+  <Card
+    title="API reference"
+    icon="code"
+    href="/api-reference"
+  >
+    Dive into the editor API and programmatic control
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## Full example
+
+Here's a complete, production-ready example with all features:
+
+```tsx Editor.tsx
+'use client';
+
+import { useMemo, useEffect } from 'react';
+import YooptaEditor, { createYooptaEditor, type YooptaContentValue } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import Headings from '@yoopta/headings';
+import { NumberedList, BulletedList, TodoList } from '@yoopta/lists';
+import Blockquote from '@yoopta/blockquote';
+import Callout from '@yoopta/callout';
+import Code from '@yoopta/code';
+import Link from '@yoopta/link';
+import Divider from '@yoopta/divider';
+import { Bold, Italic, Underline, Strike, CodeMark, Highlight } from '@yoopta/marks';
+import { applyTheme } from '@yoopta/themes-shadcn';
+import { FloatingToolbar, SlashCommandMenu, FloatingBlockActions, SelectionBox } from '@yoopta/ui';
+
+const PLUGINS = [
+  Paragraph,
+  Headings.HeadingOne,
+  Headings.HeadingTwo,
+  Headings.HeadingThree,
+  NumberedList,
+  BulletedList,
+  TodoList,
+  Blockquote,
+  Callout,
+  Code.Code,
+  Link,
+  Divider,
+];
+
+const MARKS = [Bold, Italic, Underline, Strike, CodeMark, Highlight];
+
+export default function Editor() {
+  const editor = useMemo(
+    () => createYooptaEditor({ 
+      plugins: applyTheme(PLUGINS), 
+      marks: MARKS 
+    }),
+    []
+  );
+
+  useEffect(() => {
+    // Load saved content from localStorage
+    const savedContent = localStorage.getItem('editorContent');
+    if (savedContent) {
+      editor.setEditorValue(JSON.parse(savedContent));
+    }
+  }, [editor]);
+
+  const handleChange = (value: YooptaContentValue) => {
+    // Save content to localStorage
+    localStorage.setItem('editorContent', JSON.stringify(value));
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto py-8 px-4">
+      <YooptaEditor
+        editor={editor}
+        placeholder="Type / to open menu, or start typing..."
+        style={{ width: '100%', paddingBottom: 100 }}
+        onChange={handleChange}
+        autoFocus
+      >
+        <FloatingToolbar />
+        <SlashCommandMenu />
+        <FloatingBlockActions />
+        <SelectionBox />
+      </YooptaEditor>
+    </div>
+  );
+}
+```
+
+<Tip>
+  Check out the [full-setup example](https://yoopta.dev/examples/full-setup) on the Yoopta website to see all features in action, including drag-and-drop, mentions, and more.
+</Tip>

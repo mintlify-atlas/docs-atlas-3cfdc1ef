@@ -1,0 +1,146 @@
+---
+title: UI Components Overview
+description: Pre-built UI components for building rich text editor interfaces
+---
+
+Yoopta Editor provides a comprehensive set of pre-built UI components through the `@yoopta/ui` package. These components are designed to work seamlessly with the editor and provide common functionality like toolbars, menus, and drag-and-drop interfaces.
+
+## Installation
+
+```bash
+npm install @yoopta/ui
+# or
+yarn add @yoopta/ui
+# or
+pnpm add @yoopta/ui
+```
+
+## Available Components
+
+### Selection and Toolbar
+
+<CardGroup cols={2}>
+  <Card title="FloatingToolbar" icon="palette" href="/ui/floating-toolbar">
+    Text selection toolbar with formatting options
+  </Card>
+  <Card title="SelectionBox" icon="box-select" href="/ui/selection-box">
+    Visual selection box for multi-block selection
+  </Card>
+</CardGroup>
+
+### Block Actions
+
+<CardGroup cols={2}>
+  <Card title="FloatingBlockActions" icon="grip-vertical" href="/ui/floating-block-actions">
+    Floating actions that appear on block hover
+  </Card>
+  <Card title="BlockOptions" icon="settings" href="/ui/block-options">
+    Context menu for block-level operations
+  </Card>
+</CardGroup>
+
+### Command Interface
+
+<CardGroup cols={1}>
+  <Card title="SlashCommandMenu" icon="slash" href="/ui/slash-command-menu">
+    Slash command menu for quick block insertion
+  </Card>
+</CardGroup>
+
+### Drag and Drop
+
+<CardGroup cols={1}>
+  <Card title="Drag and Drop" icon="hand" href="/ui/drag-and-drop">
+    Block reordering with drag and drop functionality
+  </Card>
+</CardGroup>
+
+## Component Architecture
+
+All UI components follow a composable pattern using compound components:
+
+```tsx
+<Component>
+  <Component.Trigger />
+  <Component.Content>
+    <Component.Item />
+  </Component.Content>
+</Component>
+```
+
+This pattern provides flexibility while maintaining sensible defaults.
+
+## Styling
+
+Components come with base styles via CSS files. You can:
+
+1. **Use default styles** - Import component CSS files
+2. **Override with custom CSS** - Use className props
+3. **Use with themes** - Apply theme packages like `@yoopta/themes-shadcn`
+
+```tsx
+import { FloatingToolbar } from '@yoopta/ui';
+import '@yoopta/ui/floating-toolbar/styles.css';
+
+// With custom className
+<FloatingToolbar className="my-custom-toolbar">
+  {/* ... */}
+</FloatingToolbar>
+```
+
+## Integration with Editor
+
+Components are designed to work as children of `YooptaEditor`:
+
+```tsx
+import YooptaEditor from '@yoopta/editor';
+import { FloatingToolbar, SlashCommandMenu } from '@yoopta/ui';
+
+function MyEditor() {
+  const editor = useMemo(() => createYooptaEditor(), []);
+
+  return (
+    <YooptaEditor editor={editor}>
+      <FloatingToolbar />
+      <SlashCommandMenu />
+    </YooptaEditor>
+  );
+}
+```
+
+## Accessibility
+
+All components include:
+- Proper ARIA attributes
+- Keyboard navigation support
+- Focus management
+- Screen reader compatibility
+
+## TypeScript Support
+
+Full TypeScript support with exported types for all component props:
+
+```tsx
+import type { 
+  FloatingToolbarProps,
+  SlashCommandMenuProps,
+  BlockOptionsProps 
+} from '@yoopta/ui';
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="FloatingToolbar" icon="palette" href="/ui/floating-toolbar">
+    Build a custom text formatting toolbar
+  </Card>
+  <Card title="SlashCommandMenu" icon="slash" href="/ui/slash-command-menu">
+    Create a slash command interface
+  </Card>
+  <Card title="Drag and Drop" icon="hand" href="/ui/drag-and-drop">
+    Enable block reordering
+  </Card>
+  <Card title="Custom Components" icon="code" href="/ui/overview">
+    Build your own UI components
+  </Card>
+</CardGroup>

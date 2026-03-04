@@ -1,0 +1,373 @@
+---
+title: Installation
+description: Install Yoopta Editor and get your development environment ready
+---
+
+# Installation
+
+Yoopta Editor requires a few peer dependencies and core packages to get started. Follow this guide to install everything you need.
+
+## Prerequisites
+
+Yoopta Editor requires:
+
+- **React 18.2.0 or higher**
+- **React DOM 18.2.0 or higher**
+- **Node.js 16 or higher**
+
+## Install peer dependencies
+
+First, install the required peer dependencies. These are the foundation that Yoopta Editor is built on:
+
+<CodeGroup>
+
+```bash npm
+npm install slate slate-react slate-dom
+```
+
+```bash yarn
+yarn add slate slate-react slate-dom
+```
+
+```bash pnpm
+pnpm add slate slate-react slate-dom
+```
+
+</CodeGroup>
+
+<Info>
+  Yoopta Editor is built on top of [Slate.js](https://www.slatejs.org/), a customizable framework for building rich text editors. These packages provide the core editing primitives.
+</Info>
+
+## Install core editor
+
+Next, install the core Yoopta Editor package:
+
+<CodeGroup>
+
+```bash npm
+npm install @yoopta/editor
+```
+
+```bash yarn
+yarn add @yoopta/editor
+```
+
+```bash pnpm
+pnpm add @yoopta/editor
+```
+
+</CodeGroup>
+
+## Install plugins
+
+Yoopta Editor uses a plugin architecture. Install the plugins you need for your editor. Here are the most common ones:
+
+<Tabs>
+  <Tab title="Essential plugins">
+    <CodeGroup>
+
+```bash npm
+npm install @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote
+```
+
+```bash yarn
+yarn add @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote
+```
+
+```bash pnpm
+pnpm add @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote
+```
+
+    </CodeGroup>
+  </Tab>
+
+  <Tab title="Media plugins">
+    <CodeGroup>
+
+```bash npm
+npm install @yoopta/image @yoopta/video @yoopta/embed @yoopta/file
+```
+
+```bash yarn
+yarn add @yoopta/image @yoopta/video @yoopta/embed @yoopta/file
+```
+
+```bash pnpm
+pnpm add @yoopta/image @yoopta/video @yoopta/embed @yoopta/file
+```
+
+    </CodeGroup>
+  </Tab>
+
+  <Tab title="Advanced plugins">
+    <CodeGroup>
+
+```bash npm
+npm install @yoopta/code @yoopta/table @yoopta/accordion @yoopta/tabs @yoopta/callout @yoopta/divider
+```
+
+```bash yarn
+yarn add @yoopta/code @yoopta/table @yoopta/accordion @yoopta/tabs @yoopta/callout @yoopta/divider
+```
+
+```bash pnpm
+pnpm add @yoopta/code @yoopta/table @yoopta/accordion @yoopta/tabs @yoopta/callout @yoopta/divider
+```
+
+    </CodeGroup>
+  </Tab>
+
+  <Tab title="All plugins">
+    <CodeGroup>
+
+```bash npm
+npm install @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote @yoopta/code @yoopta/image @yoopta/video @yoopta/embed @yoopta/file @yoopta/callout @yoopta/divider @yoopta/accordion @yoopta/table @yoopta/tabs @yoopta/steps @yoopta/mention @yoopta/link @yoopta/carousel @yoopta/table-of-contents @yoopta/emoji
+```
+
+```bash yarn
+yarn add @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote @yoopta/code @yoopta/image @yoopta/video @yoopta/embed @yoopta/file @yoopta/callout @yoopta/divider @yoopta/accordion @yoopta/table @yoopta/tabs @yoopta/steps @yoopta/mention @yoopta/link @yoopta/carousel @yoopta/table-of-contents @yoopta/emoji
+```
+
+```bash pnpm
+pnpm add @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote @yoopta/code @yoopta/image @yoopta/video @yoopta/embed @yoopta/file @yoopta/callout @yoopta/divider @yoopta/accordion @yoopta/table @yoopta/tabs @yoopta/steps @yoopta/mention @yoopta/link @yoopta/carousel @yoopta/table-of-contents @yoopta/emoji
+```
+
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+## Available plugins
+
+<CardGroup cols={3}>
+  <Card title="Paragraph" icon="paragraph">
+    Basic text paragraphs
+  </Card>
+  <Card title="Headings" icon="heading">
+    H1, H2, H3 headings
+  </Card>
+  <Card title="Lists" icon="list">
+    Bulleted, numbered, and todo lists
+  </Card>
+  <Card title="Blockquote" icon="quote-left">
+    Block quotes
+  </Card>
+  <Card title="Code" icon="code">
+    Code blocks with syntax highlighting
+  </Card>
+  <Card title="Image" icon="image">
+    Images with optimization
+  </Card>
+  <Card title="Video" icon="video">
+    Video embeds
+  </Card>
+  <Card title="Embed" icon="window-maximize">
+    Generic embeds (Figma, Twitter, etc.)
+  </Card>
+  <Card title="File" icon="file">
+    File attachments
+  </Card>
+  <Card title="Table" icon="table">
+    Tables with headers
+  </Card>
+  <Card title="Accordion" icon="bars-staggered">
+    Collapsible sections
+  </Card>
+  <Card title="Tabs" icon="folder-tree">
+    Tabbed content panels
+  </Card>
+  <Card title="Steps" icon="list-ol">
+    Step-by-step instructions
+  </Card>
+  <Card title="Callout" icon="message-exclamation">
+    Callout/alert boxes
+  </Card>
+  <Card title="Divider" icon="minus">
+    Visual dividers
+  </Card>
+  <Card title="Link" icon="link">
+    Inline links
+  </Card>
+  <Card title="Mention" icon="at">
+    @mentions
+  </Card>
+  <Card title="Carousel" icon="images">
+    Image carousels
+  </Card>
+  <Card title="Table of Contents" icon="list-tree">
+    Auto-generated TOC
+  </Card>
+  <Card title="Emoji" icon="face-smile">
+    Emoji picker
+  </Card>
+</CardGroup>
+
+## Install text formatting marks
+
+Add text formatting capabilities like bold, italic, and underline:
+
+<CodeGroup>
+
+```bash npm
+npm install @yoopta/marks
+```
+
+```bash yarn
+yarn add @yoopta/marks
+```
+
+```bash pnpm
+pnpm add @yoopta/marks
+```
+
+</CodeGroup>
+
+<Info>
+  The `@yoopta/marks` package includes: **Bold** (Cmd/Ctrl+B), **Italic** (Cmd/Ctrl+I), **Underline** (Cmd/Ctrl+U), **Strike** (Cmd/Ctrl+Shift+S), **CodeMark** (Cmd/Ctrl+E), and **Highlight**.
+</Info>
+
+## Install UI components (optional)
+
+For a complete editing experience with toolbars and menus, install the UI components package:
+
+<CodeGroup>
+
+```bash npm
+npm install @yoopta/ui
+```
+
+```bash yarn
+yarn add @yoopta/ui
+```
+
+```bash pnpm
+pnpm add @yoopta/ui
+```
+
+</CodeGroup>
+
+This package includes:
+- `FloatingToolbar` - Formatting toolbar that appears on text selection
+- `SlashCommandMenu` - Type `/` to insert blocks
+- `FloatingBlockActions` - Plus button and drag handle for blocks
+- `BlockOptions` - Block settings menu
+- `SelectionBox` - Multi-block selection
+- `BlockDndContext` & `SortableBlock` - Drag and drop support
+
+## Install theme (optional)
+
+Yoopta Editor is headless by default. For pre-styled block UI, install a theme package:
+
+<CodeGroup>
+
+```bash npm
+npm install @yoopta/themes-shadcn
+```
+
+```bash yarn
+yarn add @yoopta/themes-shadcn
+```
+
+```bash pnpm
+pnpm add @yoopta/themes-shadcn
+```
+
+</CodeGroup>
+
+<Tip>
+  The shadcn theme is production-ready. A Material Design theme (`@yoopta/themes-material`) is currently in progress.
+</Tip>
+
+## Install collaboration (optional)
+
+For real-time collaborative editing with Yjs:
+
+<CodeGroup>
+
+```bash npm
+npm install @yoopta/collaboration
+```
+
+```bash yarn
+yarn add @yoopta/collaboration
+```
+
+```bash pnpm
+pnpm add @yoopta/collaboration
+```
+
+</CodeGroup>
+
+## Minimal installation
+
+The absolute minimum to get started:
+
+<CodeGroup>
+
+```bash npm
+npm install slate slate-react slate-dom @yoopta/editor @yoopta/paragraph
+```
+
+```bash yarn
+yarn add slate slate-react slate-dom @yoopta/editor @yoopta/paragraph
+```
+
+```bash pnpm
+pnpm add slate slate-react slate-dom @yoopta/editor @yoopta/paragraph
+```
+
+</CodeGroup>
+
+## Recommended installation
+
+For a full-featured editor experience:
+
+<CodeGroup>
+
+```bash npm
+npm install slate slate-react slate-dom @yoopta/editor @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote @yoopta/code @yoopta/image @yoopta/marks @yoopta/ui @yoopta/themes-shadcn
+```
+
+```bash yarn
+yarn add slate slate-react slate-dom @yoopta/editor @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote @yoopta/code @yoopta/image @yoopta/marks @yoopta/ui @yoopta/themes-shadcn
+```
+
+```bash pnpm
+pnpm add slate slate-react slate-dom @yoopta/editor @yoopta/paragraph @yoopta/headings @yoopta/lists @yoopta/blockquote @yoopta/code @yoopta/image @yoopta/marks @yoopta/ui @yoopta/themes-shadcn
+```
+
+</CodeGroup>
+
+## Verify installation
+
+After installation, verify that all packages are installed correctly:
+
+```bash
+npm list @yoopta/editor
+```
+
+You should see `@yoopta/editor@6.0.1` (or later) in the output.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Quick start"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Build your first editor in under 5 minutes
+  </Card>
+  
+  <Card
+    title="Configuration"
+    icon="gear"
+    href="/configuration"
+  >
+    Learn how to configure plugins and customize your editor
+  </Card>
+</CardGroup>
+
+<Warning>
+  Make sure you're using React 18.2.0 or higher. Yoopta Editor uses React hooks and concurrent features that require React 18+.
+</Warning>

@@ -1,0 +1,220 @@
+---
+title: createYooptaEditor
+description: Create a new Yoopta Editor instance with plugins, marks, and initial content
+icon: 'code'
+---
+
+## Overview
+
+`createYooptaEditor` is the factory function that creates a new Yoopta Editor instance. It initializes the editor with plugins, text formatting marks, and optional initial content.
+
+## Function Signature
+
+```typescript
+function createYooptaEditor(opts: CreateYooptaEditorOptions): YooEditor
+```
+
+## Parameters
+
+<ParamField path="opts" type="CreateYooptaEditorOptions" required>
+  Configuration object for creating the editor
+  
+  <Expandable title="properties">
+    <ParamField path="plugins" type="readonly YooptaPlugin[]" required>
+      Array of block plugins to enable in the editor. Each plugin represents a block type (paragraph, heading, image, etc.).
+      
+      ```typescript
+      import { Paragraph, HeadingOne, Bold } from '@yoopta/editor';
+      
+      const plugins = [Paragraph, HeadingOne, /* ... */];
+      ```
+    </ParamField>
+    
+    <ParamField path="marks" type="YooptaMark[]">
+      Array of text formatting marks (bold, italic, underline, etc.). Optional.
+      
+      ```typescript
+      import { Bold, Italic, Underline } from '@yoopta/marks';
+      
+      const marks = [Bold, Italic, Underline];
+      ```
+    </ParamField>
+    
+    <ParamField path="value" type="YooptaContentValue">
+      Initial content for the editor. Must be a valid Yoopta content value object where keys are block IDs and values are block data.
+      
+      ```typescript
+      type YooptaContentValue = Record<string, YooptaBlockData>
+      ```
+    </ParamField>
+    
+    <ParamField path="id" type="string">
+      Custom editor instance ID. If not provided, a unique ID will be generated automatically.
+    </ParamField>
+    
+    <ParamField path="readOnly" type="boolean" default="false">
+      Whether the editor should be read-only. When true, users cannot edit content.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Return Value
+
+<ResponseField name="editor" type="YooEditor">
+  A fully initialized YooEditor instance with all methods and properties available. See [Editor Methods](/api/editor-methods) for the complete API.
+</ResponseField>
+
+## Usage Examples
+
+### Basic Setup
+
+```typescript
+import { useMemo } from 'react';
+import { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import HeadingOne from '@yoopta/headings/HeadingOne';
+import { Bold, Italic } from '@yoopta/marks';
+
+function MyEditor() {
+  const editor = useMemo(() => createYooptaEditor({
+    plugins: [Paragraph, HeadingOne],
+    marks: [Bold, Italic],
+  }), []);
+  
+  return <YooptaEditor editor={editor} />;
+}
+```
+
+### With Initial Content
+
+```typescript
+const initialContent = {
+  'block-1': {
+    id: 'block-1',
+    type: 'Paragraph',
+    value: [
+      {
+        id: 'element-1',
+        type: 'paragraph',
+        children: [{ text: 'Hello world!' }],
+        props: { nodeType: 'block' }
+      }
+    ],
+    meta: { order: 0, depth: 0 }
+  }
+};
+
+const editor = createYooptaEditor({
+  plugins: [Paragraph],
+  value: initialContent,
+});
+```
+
+### With All Available Plugins
+
+```typescript
+import { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import { HeadingOne, HeadingTwo, HeadingThree } from '@yoopta/headings';
+import Blockquote from '@yoopta/blockquote';
+import Code from '@yoopta/code';
+import { BulletedList, NumberedList } from '@yoopta/lists';
+import Image from '@yoopta/image';
+import Video from '@yoopta/video';
+import Link from '@yoopta/link';
+import { Bold, Italic, Underline, Strike, Highlight } from '@yoopta/marks';
+
+const PLUGINS = [
+  Paragraph,
+  HeadingOne,
+  HeadingTwo,
+  HeadingThree,
+  Blockquote,
+  Code,
+  BulletedList,
+  NumberedList,
+  Image,
+  Video,
+  Link,
+];
+
+const MARKS = [Bold, Italic, Underline, Strike, Highlight];
+
+const editor = createYooptaEditor({
+  plugins: PLUGINS,
+  marks: MARKS,
+});
+```
+
+### Read-Only Mode
+
+```typescript
+const editor = createYooptaEditor({
+  plugins: [Paragraph, HeadingOne],
+  value: existingContent,
+  readOnly: true, // Prevents editing
+});
+```
+
+### Custom Editor ID
+
+```typescript
+const editor = createYooptaEditor({
+  id: 'my-custom-editor-id',
+  plugins: [Paragraph],
+});
+
+console.log(editor.id); // 'my-custom-editor-id'
+```
+
+## Type Definitions
+
+### CreateYooptaEditorOptions
+
+```typescript
+type CreateYooptaEditorOptions = {
+  id?: string;
+  plugins: readonly YooptaPlugin<Record<string, SlateElement>>[];
+  marks?: YooptaMark<any>[];
+  value?: YooptaContentValue;
+  readOnly?: boolean;
+};
+```
+
+### YooptaContentValue
+
+```typescript
+type YooptaContentValue = Record<string, YooptaBlockData>;
+
+type YooptaBlockData = {
+  id: string;
+  type: string;           // PascalCase: "Paragraph", "HeadingOne"
+  value: SlateElement[];  // Array of Slate elements
+  meta: {
+    order: number;        // Block position in document
+    depth: number;        // Nesting level (0 = top-level)
+    align?: 'left' | 'center' | 'right';
+  };
+};
+```
+
+## Important Notes
+
+<Warning>
+  Always wrap `createYooptaEditor` in `useMemo` when using in React components to prevent creating new editor instances on every render.
+</Warning>
+
+<Info>
+  The editor validates the initial `value` on creation. If the value is invalid, a console error will be logged and the editor will start with empty content.
+</Info>
+
+<Tip>
+  Use TypeScript for better type safety and autocomplete when working with the editor API.
+</Tip>
+
+## See Also
+
+- [YooptaEditor Component](/api/yoopta-editor-component) - React component for rendering the editor
+- [Editor Methods](/api/editor-methods) - Complete API reference for editor instance methods
+- [Blocks API](/api/blocks-api) - Block-level operations
+- [Elements API](/api/elements-api) - Element-level operations within blocks

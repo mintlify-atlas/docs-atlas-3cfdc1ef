@@ -1,0 +1,779 @@
+---
+title: 'Selection API'
+description: 'Selection management for blocks and Slate selections in Yoopta Editor'
+---
+
+## Overview
+
+The Selection namespace provides methods for managing both block-level selection (which blocks are selected) and Slate-level selection (text selection within blocks).
+
+```typescript
+import { Selection } from '@yoopta/editor';
+
+// Block-level selection
+const currentBlock = Selection.getCurrent(editor);
+Selection.setCurrent(editor, { at: 0 });
+
+// Slate selection
+const selection = Selection.getSlateSelection(editor);
+const range = Selection.getRange(editor, { blockId: 'block-1' });
+```
+
+## Block-Level Selection
+
+### getCurrent
+
+Get the current block order (position).
+
+```typescript
+function getCurrent(
+  editor: YooEditor,
+  options?: GetCurrentOptions
+): YooptaPathIndex
+```
+
+<ParamField path="options" type="GetCurrentOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Specific block order to return. If provided, returns this value
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="number">
+  Current block order (position)
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get current block order
+const current = Selection.getCurrent(editor);
+console.log(current); // 0
+
+// Same as accessing editor.path.current
+const current = editor.path.current;
+```
+
+### setCurrent
+
+Set the current block order (position).
+
+```typescript
+function setCurrent(
+  editor: YooEditor,
+  options: SetCurrentOptions
+): void
+```
+
+<ParamField path="options" type="SetCurrentOptions" required>
+  <Expandable title="properties">
+    <ParamField path="at" type="number" required>
+      Block order to set as current
+    </ParamField>
+    
+    <ParamField path="source" type="string">
+      Source of the change (e.g., 'keyboard', 'mouse', 'api')
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Set current block to order 0
+Selection.setCurrent(editor, { at: 0 });
+
+// Set with source tracking
+Selection.setCurrent(editor, {
+  at: 1,
+  source: 'keyboard'
+});
+
+// Same as
+editor.setPath({ current: 1 });
+```
+
+### getSelected
+
+Get selected block orders or check if a specific block is selected.
+
+```typescript
+function getSelected(
+  editor: YooEditor,
+  options?: GetSelectedOptions
+): number[] | null | boolean
+```
+
+<ParamField path="options" type="GetSelectedOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Check if specific block order is selected. If provided, returns boolean
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="number[] | null | boolean">
+  - Without `at`: array of selected block orders or null
+  - With `at`: boolean indicating if that block is selected
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get all selected block orders
+const selected = Selection.getSelected(editor);
+console.log(selected); // [0, 1, 2] or null
+
+// Check if specific block is selected
+const isSelected = Selection.getSelected(editor, { at: 0 });
+console.log(isSelected); // true or false
+
+// Same as
+const selected = editor.path.selected;
+```
+
+### setSelected
+
+Set selected blocks.
+
+```typescript
+function setSelected(
+  editor: YooEditor,
+  options: SetSelectedOptions
+): void
+```
+
+<ParamField path="options" type="SetSelectedOptions" required>
+  <Expandable title="properties">
+    <ParamField path="selected" type="number[] | null" required>
+      Array of block orders to select, or null to clear selection
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Select multiple blocks
+Selection.setSelected(editor, { selected: [0, 1, 2] });
+
+// Clear selection
+Selection.setSelected(editor, { selected: null });
+
+// Same as
+editor.setPath({ selected: [0, 1, 2] });
+```
+
+### isBlockSelected
+
+Check if a block is selected.
+
+```typescript
+function isBlockSelected(
+  editor: YooEditor,
+  options: IsBlockSelectedOptions
+): boolean
+```
+
+<ParamField path="options" type="IsBlockSelectedOptions" required>
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block order to check
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID to check
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  `true` if block is selected, `false` otherwise
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Check by order
+const isSelected = Selection.isBlockSelected(editor, { at: 0 });
+
+// Check by ID
+const isSelected = Selection.isBlockSelected(editor, { blockId: 'block-123' });
+```
+
+### getNext
+
+Get the next block order.
+
+```typescript
+function getNext(
+  editor: YooEditor,
+  options?: GetNextBlockOptions
+): number | null
+```
+
+<ParamField path="options" type="GetNextBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Starting block order. Defaults to current
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="number | null">
+  Next block order or null if none
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get next block from current
+const next = Selection.getNext(editor);
+
+// Get next block from specific position
+const next = Selection.getNext(editor, { at: 0 });
+
+if (next !== null) {
+  Selection.setCurrent(editor, { at: next });
+}
+```
+
+### getPrevious
+
+Get the previous block order.
+
+```typescript
+function getPrevious(
+  editor: YooEditor,
+  options?: GetNextBlockOptions
+): number | null
+```
+
+Parameters are the same as `getNext`.
+
+#### Examples
+
+```typescript
+// Get previous block from current
+const prev = Selection.getPrevious(editor);
+
+// Get previous block from specific position
+const prev = Selection.getPrevious(editor, { at: 5 });
+```
+
+### isEmpty
+
+Check if there's no block selection.
+
+```typescript
+function isEmpty(
+  editor: YooEditor
+): boolean
+```
+
+<ResponseField name="return" type="boolean">
+  `true` if no blocks are selected, `false` otherwise
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Check if selection is empty
+const isEmpty = Selection.isEmpty(editor);
+
+if (isEmpty) {
+  console.log('No blocks selected');
+}
+```
+
+## Slate Selection (Text Selection)
+
+### getSlateSelection
+
+Get Slate selection (Range) from a block.
+
+```typescript
+function getSlateSelection(
+  editor: YooEditor,
+  options?: GetSlateSelectionOptions
+): Range | null
+```
+
+<ParamField path="options" type="GetSlateSelectionOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block order
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="Range | null">
+  Slate selection range or null if none
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get selection from current block
+const selection = Selection.getSlateSelection(editor);
+
+// Get selection from specific block
+const selection = Selection.getSlateSelection(editor, { at: 0 });
+
+// Get selection by block ID
+const selection = Selection.getSlateSelection(editor, {
+  blockId: 'block-123'
+});
+
+if (selection) {
+  console.log('Anchor:', selection.anchor);
+  console.log('Focus:', selection.focus);
+}
+```
+
+### setSlateSelection
+
+Set Slate selection in a block.
+
+```typescript
+function setSlateSelection(
+  editor: YooEditor,
+  options: SetSlateSelectionOptions
+): void
+```
+
+<ParamField path="options" type="SetSlateSelectionOptions" required>
+  <Expandable title="properties">
+    <ParamField path="selection" type="Range" required>
+      Slate selection range to set
+    </ParamField>
+    
+    <ParamField path="at" type="number">
+      Block order
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Set selection in current block
+Selection.setSlateSelection(editor, {
+  selection: {
+    anchor: { path: [0, 0], offset: 0 },
+    focus: { path: [0, 0], offset: 5 }
+  }
+});
+
+// Set selection in specific block
+Selection.setSlateSelection(editor, {
+  blockId: 'block-123',
+  selection: {
+    anchor: { path: [0, 0], offset: 0 },
+    focus: { path: [0, 0], offset: 10 }
+  }
+});
+```
+
+### getRange
+
+Get Slate range from a block.
+
+```typescript
+function getRange(
+  editor: YooEditor,
+  options?: GetRangeOptions
+): Range | null
+```
+
+Alias for `getSlateSelection`.
+
+### isExpanded
+
+Check if Slate selection is expanded (has text selected).
+
+```typescript
+function isExpanded(
+  editor: YooEditor,
+  options?: GetSlateSelectionOptions
+): boolean
+```
+
+<ParamField path="options" type="GetSlateSelectionOptions">
+  Same as `getSlateSelection`
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  `true` if selection is expanded, `false` otherwise
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Check if current selection is expanded
+const isExpanded = Selection.isExpanded(editor);
+
+if (isExpanded) {
+  console.log('Text is selected');
+} else {
+  console.log('Cursor is at a point');
+}
+
+// Check specific block
+const isExpanded = Selection.isExpanded(editor, { at: 0 });
+```
+
+### isCollapsed
+
+Check if Slate selection is collapsed (cursor at a point).
+
+```typescript
+function isCollapsed(
+  editor: YooEditor,
+  options?: GetSlateSelectionOptions
+): boolean
+```
+
+Opposite of `isExpanded`.
+
+#### Examples
+
+```typescript
+// Check if cursor is at a point
+const isCollapsed = Selection.isCollapsed(editor);
+
+if (isCollapsed) {
+  console.log('Cursor at point');
+}
+```
+
+## Point Operations
+
+### getAnchor
+
+Get anchor point of Slate selection.
+
+```typescript
+function getAnchor(
+  editor: YooEditor,
+  options?: GetPointOptions
+): Point | null
+```
+
+<ParamField path="options" type="GetPointOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block order
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="Point | null">
+  Anchor point or null
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get anchor from current selection
+const anchor = Selection.getAnchor(editor);
+
+if (anchor) {
+  console.log('Path:', anchor.path);
+  console.log('Offset:', anchor.offset);
+}
+```
+
+### getFocus
+
+Get focus point of Slate selection.
+
+```typescript
+function getFocus(
+  editor: YooEditor,
+  options?: GetPointOptions
+): Point | null
+```
+
+Same parameters as `getAnchor`.
+
+#### Examples
+
+```typescript
+// Get focus from current selection
+const focus = Selection.getFocus(editor);
+```
+
+### getStart
+
+Get start point of Slate selection (beginning of selection).
+
+```typescript
+function getStart(
+  editor: YooEditor,
+  options?: GetPointOptions
+): Point | null
+```
+
+#### Examples
+
+```typescript
+// Get start point
+const start = Selection.getStart(editor);
+```
+
+### getEnd
+
+Get end point of Slate selection.
+
+```typescript
+function getEnd(
+  editor: YooEditor,
+  options?: GetPointOptions
+): Point | null
+```
+
+#### Examples
+
+```typescript
+// Get end point
+const end = Selection.getEnd(editor);
+```
+
+### getFirstPoint
+
+Get first point in a block.
+
+```typescript
+function getFirstPoint(
+  editor: YooEditor,
+  options?: GetPointOptions
+): Point | null
+```
+
+#### Examples
+
+```typescript
+// Get first point in current block
+const firstPoint = Selection.getFirstPoint(editor);
+
+// Get first point in specific block
+const firstPoint = Selection.getFirstPoint(editor, { at: 0 });
+
+// Use to move cursor to start
+if (firstPoint) {
+  Selection.setSlateSelection(editor, {
+    selection: {
+      anchor: firstPoint,
+      focus: firstPoint
+    }
+  });
+}
+```
+
+### getLastPoint
+
+Get last point in a block.
+
+```typescript
+function getLastPoint(
+  editor: YooEditor,
+  options?: GetPointOptions
+): Point | null
+```
+
+#### Examples
+
+```typescript
+// Get last point in current block
+const lastPoint = Selection.getLastPoint(editor);
+
+// Use to move cursor to end
+if (lastPoint) {
+  Selection.setSlateSelection(editor, {
+    selection: {
+      anchor: lastPoint,
+      focus: lastPoint
+    }
+  });
+}
+```
+
+## DOM Operations
+
+### toDOMRange
+
+Convert Slate selection to DOM Range.
+
+```typescript
+function toDOMRange(
+  editor: YooEditor,
+  options: ToDOMRangeOptions
+): DOMRange | null
+```
+
+<ParamField path="options" type="ToDOMRangeOptions" required>
+  <Expandable title="properties">
+    <ParamField path="selection" type="Range" required>
+      Slate selection to convert
+    </ParamField>
+    
+    <ParamField path="at" type="number">
+      Block order
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="DOMRange | null">
+  DOM Range object or null
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Convert current selection to DOM range
+const selection = Selection.getSlateSelection(editor);
+
+if (selection) {
+  const domRange = Selection.toDOMRange(editor, {
+    selection
+  });
+  
+  if (domRange) {
+    // Use DOM range for operations
+    const rect = domRange.getBoundingClientRect();
+    console.log('Selection position:', rect);
+  }
+}
+```
+
+## Type Definitions
+
+```typescript
+type Range = {
+  anchor: Point;
+  focus: Point;
+};
+
+type Point = {
+  path: number[];      // Slate path: [0, 1, 2]
+  offset: number;      // Character offset
+};
+
+type YooptaPathIndex = number;
+
+type YooptaPath = {
+  current: number;           // Current block order
+  selected: number[] | null; // Selected block orders
+  selection: Range | null;   // Current Slate selection
+  source: string | null;     // Source of change
+};
+```
+
+## Common Patterns
+
+### Navigate Between Blocks
+
+```typescript
+// Move to next block
+const next = Selection.getNext(editor);
+if (next !== null) {
+  Selection.setCurrent(editor, { at: next });
+  editor.focusBlock(editor.getBlock({ at: next })?.id!);
+}
+
+// Move to previous block
+const prev = Selection.getPrevious(editor);
+if (prev !== null) {
+  Selection.setCurrent(editor, { at: prev });
+}
+```
+
+### Select Text Range
+
+```typescript
+// Select first 10 characters
+Selection.setSlateSelection(editor, {
+  selection: {
+    anchor: { path: [0, 0], offset: 0 },
+    focus: { path: [0, 0], offset: 10 }
+  }
+});
+
+// Select entire block
+const firstPoint = Selection.getFirstPoint(editor);
+const lastPoint = Selection.getLastPoint(editor);
+
+if (firstPoint && lastPoint) {
+  Selection.setSlateSelection(editor, {
+    selection: {
+      anchor: firstPoint,
+      focus: lastPoint
+    }
+  });
+}
+```
+
+### Multi-Block Selection
+
+```typescript
+// Select blocks 0, 1, 2
+Selection.setSelected(editor, { selected: [0, 1, 2] });
+
+// Check if blocks are selected
+const selected = Selection.getSelected(editor);
+if (selected && selected.length > 0) {
+  console.log(`${selected.length} blocks selected`);
+  
+  // Apply formatting to all selected blocks
+  Marks.toggle(editor, {
+    type: 'bold',
+    at: selected
+  });
+}
+```
+
+### Cursor Position
+
+```typescript
+// Move cursor to start of block
+const firstPoint = Selection.getFirstPoint(editor, { at: 0 });
+if (firstPoint) {
+  Selection.setSlateSelection(editor, {
+    at: 0,
+    selection: {
+      anchor: firstPoint,
+      focus: firstPoint
+    }
+  });
+}
+
+// Move cursor to end of block
+const lastPoint = Selection.getLastPoint(editor, { at: 0 });
+if (lastPoint) {
+  Selection.setSlateSelection(editor, {
+    at: 0,
+    selection: {
+      anchor: lastPoint,
+      focus: lastPoint
+    }
+  });
+}
+```

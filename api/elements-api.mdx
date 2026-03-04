@@ -1,0 +1,691 @@
+---
+title: 'Elements API'
+description: 'Element-level operations for managing Slate elements within blocks'
+---
+
+## Overview
+
+The Elements namespace provides methods for element-level operations within blocks. Elements are the Slate nodes that make up a block's content structure.
+
+```typescript
+import { Elements } from '@yoopta/editor';
+
+// Use with editor instance
+Elements.insertElement(editor, {
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  at: 'next'
+});
+
+// Or via editor methods
+editor.insertElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item'
+});
+```
+
+## Element Creation
+
+### insertElement
+
+Insert an element into a block.
+
+```typescript
+function insertElement(
+  editor: YooEditor,
+  options: InsertElementOptions
+): void
+```
+
+<ParamField path="options" type="InsertElementOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block to insert element into
+    </ParamField>
+    
+    <ParamField path="type" type="string" required>
+      Element type in kebab-case (e.g., "accordion-list-item", "heading-one")
+    </ParamField>
+    
+    <ParamField path="props" type="Record<string, unknown>">
+      Element properties
+    </ParamField>
+    
+    <ParamField path="children" type="SlateElement[]">
+      Child elements
+    </ParamField>
+    
+    <ParamField path="at" type="ElementPath">
+      Insert position:
+      - `Path` array: specific path like `[0, 1]`
+      - `'start'`: beginning of block
+      - `'end'`: end of block
+      - `'next'`: after current element of same type
+      - `'prev'`: before current element of same type
+      - `undefined`: at current selection or root
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="false">
+      Focus the element after insertion
+    </ParamField>
+    
+    <ParamField path="select" type="boolean" default="false">
+      Select the element after insertion
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Insert accordion item at next position
+editor.insertElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  props: { isExpanded: true },
+  at: 'next',
+  focus: true
+});
+
+// Insert at specific path
+editor.insertElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  at: [0, 2], // Path in Slate tree
+  props: { isExpanded: false }
+});
+
+// Insert at end with children
+editor.insertElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  at: 'end',
+  children: [
+    editor.y('accordion-list-item-heading'),
+    editor.y('accordion-list-item-content')
+  ]
+});
+```
+
+## Element Modification
+
+### updateElement
+
+Update element properties or text content.
+
+```typescript
+function updateElement(
+  editor: YooEditor,
+  options: UpdateElementOptions
+): void
+```
+
+<ParamField path="options" type="UpdateElementOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="type" type="string" required>
+      Element type to update
+    </ParamField>
+    
+    <ParamField path="props" type="Record<string, unknown>">
+      Properties to update (merged with existing)
+    </ParamField>
+    
+    <ParamField path="text" type="string">
+      Update text content (inline elements only)
+    </ParamField>
+    
+    <ParamField path="path" type="Path">
+      Specific element path. If not provided, finds element by type in selection
+    </ParamField>
+    
+    <ParamField path="match" type="ElementMatcher">
+      Custom matcher function to find element
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Update accordion item by type (finds in selection)
+editor.updateElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  props: { isExpanded: false }
+});
+
+// Update element at specific path
+editor.updateElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  path: [0, 1],
+  props: { isExpanded: true }
+});
+
+// Update link URL and text (inline element)
+editor.updateElement({
+  blockId: 'paragraph-1',
+  type: 'link',
+  props: { url: 'https://example.com', target: '_blank' },
+  text: 'Click here'
+});
+
+// Update with custom matcher
+editor.updateElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  match: (element) => element.props?.id === 'item-5',
+  props: { isExpanded: true }
+});
+
+// Update mention
+editor.updateElement({
+  blockId: 'paragraph-1',
+  type: 'mention',
+  props: { userName: 'Jane Doe', userId: '123' },
+  text: '@Jane Doe'
+});
+```
+
+## Element Deletion
+
+### deleteElement
+
+Delete an element from a block.
+
+```typescript
+function deleteElement(
+  editor: YooEditor,
+  options: DeleteElementOptions
+): void
+```
+
+<ParamField path="options" type="DeleteElementOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="type" type="string" required>
+      Element type to delete
+    </ParamField>
+    
+    <ParamField path="path" type="Path">
+      Specific element path. If not provided, finds element by type in selection
+    </ParamField>
+    
+    <ParamField path="match" type="ElementMatcher">
+      Custom matcher function to find element
+    </ParamField>
+    
+    <ParamField path="mode" type="'remove' | 'unwrap'" default="'remove'">
+      Deletion mode:
+      - `'remove'`: delete element and children
+      - `'unwrap'`: keep children, remove wrapper (inline elements only)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Delete accordion item at specific path
+editor.deleteElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  path: [0, 1]
+});
+
+// Delete first item found in selection
+editor.deleteElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item'
+});
+
+// Unwrap link (keep text, remove link)
+// Before: "Hello <link>world</link>!"
+editor.deleteElement({
+  blockId: 'paragraph-1',
+  type: 'link',
+  mode: 'unwrap'
+});
+// After: "Hello world!"
+
+// Remove mention entirely
+// Before: "Hello <mention>@John</mention>!"
+editor.deleteElement({
+  blockId: 'paragraph-1',
+  type: 'mention',
+  mode: 'remove'
+});
+// After: "Hello !"
+
+// Delete with custom matcher
+editor.deleteElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  match: (element) => element.props?.id === 'item-5'
+});
+
+// Delete all links from old domain
+editor.deleteElement({
+  blockId: 'paragraph-1',
+  type: 'link',
+  match: (element) => element.props?.url?.includes('old-domain.com'),
+  mode: 'unwrap'
+});
+```
+
+## Element Retrieval
+
+### getElement
+
+Get a single element from a block.
+
+```typescript
+function getElement(
+  editor: YooEditor,
+  options: GetElementOptions
+): SlateElement | null
+```
+
+<ParamField path="options" type="GetElementOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="type" type="string">
+      Element type to find
+    </ParamField>
+    
+    <ParamField path="path" type="ElementPath">
+      Element path:
+      - `Path` array: specific path like `[0, 1]`
+      - `'selection'`: at current selection
+      - `'first'`: first element of type
+      - `'last'`: last element of type
+    </ParamField>
+    
+    <ParamField path="match" type="ElementMatcher">
+      Custom matcher function
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="SlateElement | null">
+  The element or null if not found
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get element by type and path
+const element = editor.getElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  path: [0, 1]
+});
+
+// Get first accordion item
+const firstItem = editor.getElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  path: 'first'
+});
+
+// Get element with custom matcher
+const activeItem = editor.getElement({
+  blockId: 'accordion-1',
+  match: (el) => el.type === 'accordion-list-item' && el.props?.isExpanded
+});
+
+// Get link at selection
+const link = editor.getElement({
+  blockId: 'paragraph-1',
+  type: 'link',
+  path: 'selection'
+});
+```
+
+### getElements
+
+Get multiple elements from a block.
+
+```typescript
+function getElements(
+  editor: YooEditor,
+  options: GetElementsOptions
+): SlateElement[]
+```
+
+<ParamField path="options" type="GetElementsOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing elements
+    </ParamField>
+    
+    <ParamField path="type" type="string">
+      Element type to find
+    </ParamField>
+    
+    <ParamField path="match" type="ElementMatcher">
+      Custom matcher function
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="SlateElement[]">
+  Array of elements (empty array if none found)
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get all accordion items
+const items = editor.getElements({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item'
+});
+
+// Get all expanded items
+const expandedItems = editor.getElements({
+  blockId: 'accordion-1',
+  match: (el) => el.type === 'accordion-list-item' && el.props?.isExpanded
+});
+
+// Get all links in paragraph
+const links = editor.getElements({
+  blockId: 'paragraph-1',
+  type: 'link'
+});
+```
+
+### getElementEntry
+
+Get element entry `[element, path]` from a block.
+
+```typescript
+function getElementEntry(
+  editor: YooEditor,
+  options: GetElementEntryOptions
+): NodeEntry<SlateElement> | null
+```
+
+<ParamField path="options" type="GetElementEntryOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="type" type="string">
+      Element type to find
+    </ParamField>
+    
+    <ParamField path="path" type="ElementPath">
+      Element path (same options as `getElement`)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="NodeEntry<SlateElement> | null">
+  Tuple of `[element, path]` or null if not found
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get entry by type and path
+const entry = editor.getElementEntry({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  path: [0, 1]
+});
+
+if (entry) {
+  const [element, path] = entry;
+  console.log('Element at path:', path);
+  console.log('Element props:', element.props);
+}
+```
+
+### getElementPath
+
+Get the path of an element in the Slate tree.
+
+```typescript
+function getElementPath(
+  editor: YooEditor,
+  options: GetElementPathOptions
+): Path | null
+```
+
+<ParamField path="options" type="GetElementPathOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="element" type="SlateElement" required>
+      The element to find the path for
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="Path | null">
+  The element's path or null if not found
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get path of element
+const element = editor.getElement({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item',
+  path: 'first'
+});
+
+if (element) {
+  const path = editor.getElementPath({
+    blockId: 'accordion-1',
+    element
+  });
+  console.log('Element path:', path); // [0, 0]
+}
+```
+
+### getParentElementPath
+
+Get the parent element's path.
+
+```typescript
+function getParentElementPath(
+  editor: YooEditor,
+  options: GetElementPathOptions
+): Path | null
+```
+
+Parameters and usage are similar to `getElementPath`.
+
+### getElementChildren
+
+Get children of an element.
+
+```typescript
+function getElementChildren(
+  editor: YooEditor,
+  options: GetElementChildrenOptions
+): Descendant[]
+```
+
+<ParamField path="options" type="GetElementChildrenOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="type" type="string">
+      Element type
+    </ParamField>
+    
+    <ParamField path="path" type="ElementPath">
+      Element path
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### getElementRect
+
+Get the DOM bounding rectangle of an element.
+
+```typescript
+function getElementRect(
+  editor: YooEditor,
+  options: GetElementRectOptions
+): DOMRect | null
+```
+
+<ParamField path="options" type="GetElementRectOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="element" type="SlateElement" required>
+      The element to get rect for
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Element Validation
+
+### isElementEmpty
+
+Check if an element has no text content.
+
+```typescript
+function isElementEmpty(
+  editor: YooEditor,
+  options: IsElementEmptyOptions
+): boolean
+```
+
+<ParamField path="options" type="IsElementEmptyOptions" required>
+  <Expandable title="properties">
+    <ParamField path="blockId" type="string" required>
+      ID of the block containing the element
+    </ParamField>
+    
+    <ParamField path="type" type="string" required>
+      Element type to check
+    </ParamField>
+    
+    <ParamField path="path" type="Path">
+      Element path. Defaults to selection or root
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  `true` if element is empty, `false` otherwise
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Check if content is empty
+const isEmpty = editor.isElementEmpty({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item-content',
+  path: [0, 1, 1]
+});
+
+if (isEmpty) {
+  console.log('Content is empty');
+}
+```
+
+## Type Definitions
+
+```typescript
+type SlateElement = {
+  id: string;
+  type: string;           // kebab-case: "paragraph", "accordion-list-item"
+  children: Descendant[];
+  props?: {
+    nodeType?: 'block' | 'inline' | 'void' | 'inlineVoid';
+    [key: string]: unknown;
+  };
+};
+
+type ElementPath =
+  | Path                  // [0, 1] - specific path
+  | 'start'               // beginning of block
+  | 'end'                 // end of block
+  | 'next'                // after current element
+  | 'prev'                // before current element
+  | 'selection'           // at selection
+  | 'first'               // first element of type
+  | 'last';               // last element of type
+
+type ElementMatcher = (element: SlateElement) => boolean;
+
+type Path = number[];     // Slate path: [0, 1, 2]
+```
+
+## Block vs Element
+
+<Note>
+**Blocks** are top-level content units (Paragraph, Heading, Accordion). Each block has a `type` in PascalCase.
+
+**Elements** are Slate nodes within blocks (heading-one, accordion-list-item). Elements have `type` in kebab-case.
+
+Blocks contain elements. Use Blocks API for block-level operations, Elements API for fine-grained content manipulation.
+</Note>
+
+## Common Patterns
+
+### Working with Accordion Items
+
+```typescript
+// Get all items
+const items = editor.getElements({
+  blockId: 'accordion-1',
+  type: 'accordion-list-item'
+});
+
+// Toggle first item
+if (items[0]) {
+  const isExpanded = items[0].props?.isExpanded;
+  editor.updateElement({
+    blockId: 'accordion-1',
+    type: 'accordion-list-item',
+    path: [0, 0],
+    props: { isExpanded: !isExpanded }
+  });
+}
+```
+
+### Managing Links
+
+```typescript
+// Add/update link
+editor.updateElement({
+  blockId: 'paragraph-1',
+  type: 'link',
+  props: { url: 'https://example.com', target: '_blank' },
+  text: 'Visit site'
+});
+
+// Remove link (keep text)
+editor.deleteElement({
+  blockId: 'paragraph-1',
+  type: 'link',
+  mode: 'unwrap'
+});
+```

@@ -1,0 +1,722 @@
+---
+title: 'Blocks API'
+description: 'Block-level operations for creating, updating, and managing blocks in Yoopta Editor'
+---
+
+## Overview
+
+The Blocks namespace provides methods for block-level operations in Yoopta Editor. Access it via:
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Use with editor instance
+Blocks.insertBlock(editor, 'Paragraph', { at: 0 });
+
+// Or via editor methods
+editor.insertBlock('Paragraph', { at: 0 });
+```
+
+## Block Creation
+
+### insertBlock
+
+Insert a new block at the specified position.
+
+```typescript
+function insertBlock(
+  editor: YooEditor,
+  type: string,
+  options?: InsertBlockOptions
+): string
+```
+
+<ParamField path="editor" type="YooEditor" required>
+  The editor instance
+</ParamField>
+
+<ParamField path="type" type="string" required>
+  Block type in PascalCase (e.g., "Paragraph", "HeadingOne", "Accordion")
+</ParamField>
+
+<ParamField path="options" type="InsertBlockOptions">
+  Insert options
+  
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Position to insert block. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="false">
+      Focus the new block after insertion
+    </ParamField>
+    
+    <ParamField path="blockData" type="Partial<YooptaBlockData>">
+      Partial block data to merge with new block
+    </ParamField>
+    
+    <ParamField path="elements" type="SlateElement">
+      Custom element structure created with `editor.y()`. If provided, used as the block's value
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="string">
+  The ID of the newly created block
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Insert paragraph at current position
+const blockId = editor.insertBlock('Paragraph');
+
+// Insert heading at specific position with focus
+const headingId = editor.insertBlock('HeadingOne', {
+  at: 0,
+  focus: true
+});
+
+// Insert accordion with custom structure
+const accordionId = editor.insertBlock('Accordion', {
+  elements: editor.y('accordion-list', {
+    children: [
+      editor.y('accordion-list-item', {
+        props: { isExpanded: false },
+        children: [
+          editor.y('accordion-list-item-heading'),
+          editor.y('accordion-list-item-content')
+        ]
+      })
+    ]
+  })
+});
+```
+
+### duplicateBlock
+
+Duplicate an existing block.
+
+```typescript
+function duplicateBlock(
+  editor: YooEditor,
+  options?: DuplicateBlockOptions
+): string | undefined
+```
+
+<ParamField path="options" type="DuplicateBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block to duplicate by path. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block to duplicate by ID
+    </ParamField>
+    
+    <ParamField path="insertAt" type="number">
+      Position to insert duplicate. Defaults to `original.meta.order + 1`
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="true">
+      Focus the duplicated block after creation
+    </ParamField>
+    
+    <ParamField path="elements" type="SlateElement">
+      Custom element structure for duplicate
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Duplicate current block
+const newId = editor.duplicateBlock();
+
+// Duplicate specific block by ID
+const newId = editor.duplicateBlock({ blockId: 'block-123' });
+
+// Duplicate and insert at specific position
+const newId = editor.duplicateBlock({ at: 3, insertAt: 0 });
+```
+
+### buildBlockData
+
+Build block data structure with defaults.
+
+```typescript
+function buildBlockData(
+  block?: BuildBlockDataOptions
+): YooptaBlockData
+```
+
+<ParamField path="block" type="BuildBlockDataOptions">
+  <Expandable title="properties">
+    <ParamField path="id" type="string">
+      Block ID. Auto-generated if not provided
+    </ParamField>
+    
+    <ParamField path="type" type="string" default="'Paragraph'">
+      Block type in PascalCase
+    </ParamField>
+    
+    <ParamField path="value" type="SlateElement[]">
+      Slate elements array
+    </ParamField>
+    
+    <ParamField path="meta" type="Partial<YooptaBlockBaseMeta>">
+      Block metadata (order, depth, align)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Build default paragraph block
+const block = Blocks.buildBlockData();
+
+// Build custom block
+const block = Blocks.buildBlockData({
+  type: 'HeadingOne',
+  meta: { order: 0, depth: 0, align: 'center' }
+});
+```
+
+## Block Modification
+
+### updateBlock
+
+Update block metadata or value.
+
+```typescript
+function updateBlock(
+  editor: YooEditor,
+  blockId: string,
+  newData: Omit<Partial<YooptaBlockData>, 'id' | 'type'>
+): void
+```
+
+<ParamField path="blockId" type="string" required>
+  ID of the block to update
+</ParamField>
+
+<ParamField path="newData" type="Partial<YooptaBlockData>">
+  <Expandable title="properties">
+    <ParamField path="meta" type="Partial<YooptaBlockBaseMeta>">
+      Update block metadata (order, depth, align)
+    </ParamField>
+    
+    <ParamField path="value" type="SlateElement[]">
+      Update block's Slate element structure
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Update block alignment
+editor.updateBlock('block-123', {
+  meta: { align: 'center' }
+});
+
+// Update block depth
+editor.updateBlock('block-123', {
+  meta: { depth: 1 }
+});
+
+// Update block value
+editor.updateBlock('block-123', {
+  value: [newSlateElement]
+});
+```
+
+### toggleBlock
+
+Toggle block type while preserving content.
+
+```typescript
+function toggleBlock(
+  editor: YooEditor,
+  type: string,
+  options?: ToggleBlockOptions
+): string
+```
+
+<ParamField path="type" type="string" required>
+  Target block type in PascalCase
+</ParamField>
+
+<ParamField path="options" type="ToggleBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block position. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="scope" type="'auto' | 'block' | 'element'" default="'auto'">
+      Toggle scope:
+      - `'auto'`: automatically determine from context
+      - `'block'`: transform entire block (Paragraph → Heading)
+      - `'element'`: insert element in current leaf with injectElementsFromPlugins
+    </ParamField>
+    
+    <ParamField path="preserveContent" type="boolean" default="true">
+      Preserve existing text content
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="false">
+      Focus after toggle
+    </ParamField>
+    
+    <ParamField path="elements" type="SlateElement">
+      Custom element structure created with `editor.y()`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="string">
+  The ID of the toggled/new block
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Transform paragraph to heading
+editor.toggleBlock('HeadingOne', { preserveContent: true });
+
+// Toggle back to paragraph (if already HeadingOne)
+editor.toggleBlock('HeadingOne'); // Becomes Paragraph
+
+// Insert element in current leaf
+editor.toggleBlock('Paragraph', {
+  scope: 'element',
+  preserveContent: false
+});
+
+// With custom structure
+editor.toggleBlock('Accordion', {
+  elements: editor.y('accordion-list', { /* ... */ })
+});
+```
+
+### moveBlock
+
+Move a block to a new position.
+
+```typescript
+function moveBlock(
+  editor: YooEditor,
+  draggedBlockId: string,
+  newPath: number
+): void
+```
+
+<ParamField path="draggedBlockId" type="string" required>
+  ID of the block to move
+</ParamField>
+
+<ParamField path="newPath" type="number" required>
+  New position (order) for the block
+</ParamField>
+
+#### Examples
+
+```typescript
+// Move block to position 0
+editor.moveBlock('block-123', 0);
+
+// Move block to end
+const blockCount = Object.keys(editor.children).length;
+editor.moveBlock('block-123', blockCount - 1);
+```
+
+### increaseBlockDepth
+
+Increase block nesting depth (indent).
+
+```typescript
+function increaseBlockDepth(
+  editor: YooEditor,
+  options?: BlockDepthOptions
+): void
+```
+
+<ParamField path="options" type="BlockDepthOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block position. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Increase depth of current block
+editor.increaseBlockDepth();
+
+// Increase depth of specific block
+editor.increaseBlockDepth({ blockId: 'block-123' });
+```
+
+### decreaseBlockDepth
+
+Decrease block nesting depth (outdent).
+
+```typescript
+function decreaseBlockDepth(
+  editor: YooEditor,
+  options?: BlockDepthOptions
+): void
+```
+
+<ParamField path="options" type="BlockDepthOptions">
+  Same as `increaseBlockDepth`
+</ParamField>
+
+#### Examples
+
+```typescript
+// Decrease depth of current block
+editor.decreaseBlockDepth();
+
+// Decrease depth of specific block
+editor.decreaseBlockDepth({ at: 3 });
+```
+
+## Block Deletion
+
+### deleteBlock
+
+Delete a block.
+
+```typescript
+function deleteBlock(
+  editor: YooEditor,
+  options?: DeleteBlockOptions
+): void
+```
+
+<ParamField path="options" type="DeleteBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block position. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="true">
+      Focus after delete
+    </ParamField>
+    
+    <ParamField path="focusTarget" type="'previous' | 'next' | 'none'" default="'previous'">
+      Which block to focus after deletion:
+      - `'previous'`: focus previous block (default)
+      - `'next'`: focus next block
+      - `'none'`: don't focus anything
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Delete current block
+editor.deleteBlock();
+
+// Delete specific block by path
+editor.deleteBlock({ at: 3 });
+
+// Delete by ID without focusing
+editor.deleteBlock({ blockId: 'block-123', focus: false });
+
+// Delete and focus next block
+editor.deleteBlock({ at: 3, focusTarget: 'next' });
+```
+
+## Block Splitting & Merging
+
+### splitBlock
+
+Split a block at the selection point.
+
+```typescript
+function splitBlock(
+  editor: YooEditor,
+  options?: SplitBlockOptions
+): string | undefined
+```
+
+<ParamField path="options" type="SplitBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block to split. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Block ID to split
+    </ParamField>
+    
+    <ParamField path="splitAt" type="Location">
+      Split position (Slate selection point). Defaults to current selection
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="true">
+      Focus after split
+    </ParamField>
+    
+    <ParamField path="focusTarget" type="'new' | 'original' | 'none'" default="'new'">
+      Which block to focus:
+      - `'new'`: focus the new block (default)
+      - `'original'`: focus the original block
+      - `'none'`: don't focus anything
+    </ParamField>
+    
+    <ParamField path="preserveContent" type="boolean" default="true">
+      Preserve content in both blocks
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="string | undefined">
+  ID of the newly created block, or undefined if split failed
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Split current block at selection
+const newBlockId = editor.splitBlock();
+
+// Split specific block
+const newBlockId = editor.splitBlock({ at: 3 });
+
+// Split and focus original block
+const newBlockId = editor.splitBlock({ focusTarget: 'original' });
+```
+
+### mergeBlock
+
+Merge a block into another block.
+
+```typescript
+function mergeBlock(
+  editor: YooEditor,
+  options?: MergeBlockOptions
+): void
+```
+
+<ParamField path="options" type="MergeBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Source block to merge. Defaults to `editor.path.current`
+    </ParamField>
+    
+    <ParamField path="blockId" type="string">
+      Source block ID
+    </ParamField>
+    
+    <ParamField path="targetAt" type="number">
+      Target block position. Defaults to previous block
+    </ParamField>
+    
+    <ParamField path="targetBlockId" type="string">
+      Target block ID
+    </ParamField>
+    
+    <ParamField path="focus" type="boolean" default="true">
+      Focus after merge
+    </ParamField>
+    
+    <ParamField path="preserveContent" type="boolean" default="true">
+      Preserve content from source block
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Merge current block into previous (default)
+editor.mergeBlock();
+
+// Merge specific block into previous
+editor.mergeBlock({ at: 5 });
+
+// Merge block at index 5 into block at index 3
+editor.mergeBlock({ at: 5, targetAt: 3 });
+
+// Merge without focusing
+editor.mergeBlock({ focus: false });
+```
+
+## Block Focus & Retrieval
+
+### focusBlock
+
+Set focus to a specific block.
+
+```typescript
+function focusBlock(
+  editor: YooEditor,
+  blockId: string,
+  options?: FocusBlockOptions
+): void
+```
+
+<ParamField path="blockId" type="string" required>
+  ID of the block to focus
+</ParamField>
+
+<ParamField path="options" type="FocusBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="focusAt" type="FocusAt">
+      Position to focus within block (Point or Path)
+    </ParamField>
+    
+    <ParamField path="waitExecution" type="boolean" default="true">
+      Wait before executing focus
+    </ParamField>
+    
+    <ParamField path="waitExecutionMs" type="number" default="0">
+      Milliseconds to wait before focus
+    </ParamField>
+    
+    <ParamField path="shouldUpdateBlockPath" type="boolean" default="true">
+      Update editor.path.current after focus
+    </ParamField>
+    
+    <ParamField path="slate" type="SlateEditor">
+      Provide slate editor instance directly
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Examples
+
+```typescript
+// Focus block
+editor.focusBlock('block-123');
+
+// Focus at end of block
+const lastPoint = Paths.getLastNodePoint(slate);
+editor.focusBlock('block-123', { focusAt: lastPoint });
+
+// Focus immediately without waiting
+editor.focusBlock('block-123', { waitExecution: false });
+```
+
+### getBlock
+
+Retrieve a block by ID or position.
+
+```typescript
+function getBlock(
+  editor: YooEditor,
+  options: GetBlockOptions
+): YooptaBlockData | null
+```
+
+<ParamField path="options" type="GetBlockOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block position (order)
+    </ParamField>
+    
+    <ParamField path="id" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="YooptaBlockData | null">
+  The block data or null if not found
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get block by ID
+const block = editor.getBlock({ id: 'block-123' });
+
+// Get block by position
+const block = editor.getBlock({ at: 0 });
+
+if (block) {
+  console.log(block.type, block.meta.order);
+}
+```
+
+### getBlockSlate
+
+Retrieve the Slate editor instance for a block.
+
+```typescript
+function getBlockSlate(
+  editor: YooEditor,
+  options: GetBlockSlateOptions
+): SlateEditor | null
+```
+
+<ParamField path="options" type="GetBlockSlateOptions">
+  <Expandable title="properties">
+    <ParamField path="at" type="number">
+      Block position (order)
+    </ParamField>
+    
+    <ParamField path="id" type="string">
+      Block ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="SlateEditor | null">
+  The Slate editor instance or null if not found
+</ResponseField>
+
+#### Examples
+
+```typescript
+// Get slate editor by block ID
+const slate = Blocks.getBlockSlate(editor, { id: 'block-123' });
+
+// Get slate editor by position
+const slate = Blocks.getBlockSlate(editor, { at: 0 });
+
+if (slate) {
+  // Perform Slate operations
+  const selection = slate.selection;
+}
+```
+
+## Type Definitions
+
+```typescript
+type YooptaBlockData = {
+  id: string;
+  type: string;           // PascalCase: "Paragraph", "HeadingOne"
+  value: SlateElement[];  // Slate elements
+  meta: YooptaBlockBaseMeta;
+};
+
+type YooptaBlockBaseMeta = {
+  order: number;          // Block position
+  depth: number;          // Nesting depth
+  align?: 'left' | 'center' | 'right';
+};
+
+type SlateElement = {
+  id: string;
+  type: string;           // kebab-case: "paragraph", "heading-one"
+  children: Descendant[];
+  props?: Record<string, unknown>;
+};
+```

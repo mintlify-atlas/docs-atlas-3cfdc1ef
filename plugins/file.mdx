@@ -1,0 +1,396 @@
+---
+title: File
+description: Upload and attach files
+icon: 'file'
+---
+
+
+## Overview
+
+The File plugin allows you to upload and attach files to your document. It supports file type detection, size formatting, and configurable upload/delete handlers for integration with various storage providers (S3, Firebase, Cloudinary, etc.).
+
+
+## Installation
+
+```bash
+npm install @yoopta/file
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import File from '@yoopta/file';
+
+const plugins = [File];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **File Upload**: Supports custom upload functions or endpoint-based uploads
+- **File Delete**: Optional delete handlers for removing files from storage
+- **File Type Detection**: Automatic detection of file types (PDF, document, image, video, etc.)
+- **Size Formatting**: Automatic formatting of file sizes (KB, MB, GB)
+- **Progress Tracking**: Upload progress monitoring
+- **Shortcuts**: Type `file` to insert
+
+## Configuration
+
+### With Custom Upload Function
+
+```jsx
+import File from '@yoopta/file';
+
+const filePlugin = File.extend({
+  options: {
+    upload: async (file, onProgress) => {
+      // Upload to your storage (S3, Firebase, etc.)
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      const data = await response.json();
+      
+      return {
+        src: data.url,
+        name: file.name,
+        size: file.size,
+        format: file.name.split('.').pop(),
+      };
+    },
+    delete: async (element) => {
+      // Delete from your storage
+      await fetch(`/api/files/${element.props.id}`, {
+        method: 'DELETE',
+      });
+    },
+    accept: '.pdf,.doc,.docx,.xls,.xlsx,.txt',
+    maxFileSize: 10 * 1024 * 1024, // 10MB
+  },
+});
+
+const plugins = [filePlugin];
+```
+
+### With Endpoint Configuration
+
+```jsx
+import File from '@yoopta/file';
+
+const filePlugin = File.extend({
+  options: {
+    upload: {
+      endpoint: '/api/upload',
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer token',
+      },
+      fieldName: 'file',
+      maxSize: 10 * 1024 * 1024,
+      onProgress: (progress) => {
+        console.log(`Upload progress: ${progress.percentage}%`);
+      },
+      onSuccess: (result) => {
+        console.log('Upload successful:', result);
+      },
+      onError: (error) => {
+        console.error('Upload failed:', error);
+      },
+    },
+    delete: {
+      endpoint: '/api/files',
+      method: 'DELETE',
+    },
+  },
+});
+```
+
+## Options
+
+<ResponseField name="upload" type="FileUploadOptions">
+  Upload configuration - either a custom function or endpoint configuration
+  
+  <Expandable title="Custom Function">
+    <ResponseField name="upload" type="(file: File, onProgress?: (progress) => void) => Promise<FileUploadResponse>">
+      Custom upload function that receives the file and optional progress callback
+      
+      **Returns**: Object with `src` (required), `name`, `size`, `format`, and optional `id`
+    </ResponseField>
+  </Expandable>
+  
+  <Expandable title="Endpoint Configuration">
+    <ResponseField name="endpoint" type="string" required>
+      API endpoint URL for file upload
+    </ResponseField>
+    <ResponseField name="method" type="'POST' | 'PUT' | 'PATCH'" default="POST">
+      HTTP method for upload request
+    </ResponseField>
+    <ResponseField name="headers" type="Record<string, string>">
+      Custom headers for the upload request
+    </ResponseField>
+    <ResponseField name="fieldName" type="string" default="file">
+      Form field name for the file
+    </ResponseField>
+    <ResponseField name="maxSize" type="number">
+      Maximum file size in bytes
+    </ResponseField>
+    <ResponseField name="accept" type="string">
+      File type filter (e.g., ".pdf,.doc")
+    </ResponseField>
+    <ResponseField name="onProgress" type="(progress: FileUploadProgress) => void">
+      Progress callback with `loaded`, `total`, and `percentage`
+    </ResponseField>
+    <ResponseField name="onSuccess" type="(result: FileUploadResult) => void">
+      Success callback
+    </ResponseField>
+    <ResponseField name="onError" type="(error: FileUploadError) => void">
+      Error callback
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="delete" type="FileDeleteOptions">
+  Delete configuration - either a custom function or endpoint configuration
+  
+  <Expandable title="Custom Function">
+    <ResponseField name="delete" type="(element: FileElement) => Promise<unknown>">
+      Custom delete function that receives the file element
+    </ResponseField>
+  </Expandable>
+  
+  <Expandable title="Endpoint Configuration">
+    Similar to upload endpoint configuration with `endpoint`, `method`, `headers`, etc.
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="accept" type="string">
+  File type filter (MIME types or extensions)
+</ResponseField>
+
+<ResponseField name="maxFileSize" type="number">
+  Maximum file size in bytes
+</ResponseField>
+
+<ResponseField name="onError" type="(error: FileUploadError) => void">
+  Global error handler
+</ResponseField>
+
+## Element Props
+
+<ResponseField name="file.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="id" type="string | null">
+      File identifier (from upload response)
+    </ResponseField>
+    <ResponseField name="src" type="string | null" required>
+      File URL
+    </ResponseField>
+    <ResponseField name="name" type="string | null">
+      File name (without extension)
+    </ResponseField>
+    <ResponseField name="size" type="number | null">
+      File size in bytes
+    </ResponseField>
+    <ResponseField name="format" type="string | null">
+      File extension (e.g., "pdf", "docx")
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+### insertFile
+
+Insert a new File block.
+
+```typescript
+import File, { FileCommands } from '@yoopta/file';
+
+FileCommands.insertFile(editor, {
+  props: {
+    src: 'https://example.com/document.pdf',
+    name: 'document',
+    size: 1024000,
+    format: 'pdf',
+  },
+  at: 0,
+  focus: true,
+});
+```
+
+<ParamField path="props" type="Partial<FileElementProps>">
+  File element properties (src, name, size, format, id)
+</ParamField>
+
+<ParamField path="at" type="YooptaPathIndex">
+  Index where to insert the block
+</ParamField>
+
+<ParamField path="focus" type="boolean">
+  Whether to focus the new block after insert
+</ParamField>
+
+### updateFile
+
+Update file properties.
+
+```typescript
+import { FileCommands } from '@yoopta/file';
+
+FileCommands.updateFile(editor, blockId, {
+  src: 'https://example.com/updated.pdf',
+  name: 'updated',
+});
+```
+
+### deleteFile
+
+Delete a file block.
+
+```typescript
+import { FileCommands } from '@yoopta/file';
+
+FileCommands.deleteFile(editor, blockId);
+```
+
+### buildFileElements
+
+Build file element structure (used internally).
+
+```typescript
+import { FileCommands } from '@yoopta/file';
+
+const fileElement = FileCommands.buildFileElements(editor, {
+  props: { src: 'https://example.com/file.pdf' },
+});
+```
+
+## Hooks
+
+### useFileUpload
+
+Hook for handling file uploads with state management.
+
+```typescript
+import { useFileUpload } from '@yoopta/file';
+
+const { upload, loading, progress, error, result, cancel, reset } = useFileUpload({
+  endpoint: '/api/upload',
+  onSuccess: (result) => {
+    console.log('Uploaded:', result);
+  },
+});
+
+// Upload a file
+const handleUpload = async (file) => {
+  const result = await upload(file);
+  console.log('File URL:', result.url);
+};
+```
+
+### useFileDelete
+
+Hook for handling file deletions.
+
+```typescript
+import { useFileDelete } from '@yoopta/file';
+
+const { deleteFile, loading, error } = useFileDelete({
+  endpoint: '/api/files',
+});
+
+// Delete a file
+const handleDelete = async (element) => {
+  await deleteFile(element);
+};
+```
+
+## Utilities
+
+### File Type Detection
+
+```typescript
+import {
+  getFileType,
+  getFileTypeConfig,
+  getFileTypeLabel,
+  getFileExtension,
+  isFileType,
+  FILE_TYPE_CONFIGS,
+} from '@yoopta/file';
+
+// Get file type from extension or MIME type
+const type = getFileType('document.pdf'); // 'pdf'
+
+// Get configuration for a file type
+const config = getFileTypeConfig('pdf');
+// { type: 'pdf', extensions: ['.pdf'], mimeTypes: ['application/pdf'], label: 'PDF' }
+
+// Get label for display
+const label = getFileTypeLabel('pdf'); // 'PDF'
+
+// Extract extension from filename
+const ext = getFileExtension('document.pdf'); // 'pdf'
+
+// Check if file matches type
+const isPdf = isFileType(file, 'pdf');
+```
+
+### File Size Formatting
+
+```typescript
+import { formatFileSize, parseFileSize } from '@yoopta/file';
+
+// Format bytes to human-readable string
+const formatted = formatFileSize(1536000); // '1.5 MB'
+
+// Parse size string to bytes
+const bytes = parseFileSize('1.5 MB'); // 1536000
+```
+
+## Types
+
+Supported file types:
+
+- `pdf` - PDF documents
+- `document` - Word, Pages, etc.
+- `spreadsheet` - Excel, Numbers, etc.
+- `presentation` - PowerPoint, Keynote, etc.
+- `image` - Images
+- `video` - Video files
+- `audio` - Audio files
+- `archive` - ZIP, RAR, etc.
+- `code` - Source code files
+- `text` - Plain text files
+- `unknown` - Unrecognized types
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: `<a>` tags with `download` attribute or `data-yoopta-file`
+- **Serialize**: File block → `<a>` with download attribute, href, and metadata in data attributes
+
+### Markdown
+
+- **Serialize**: File → `[filename.ext](url)`
+
+### Email
+
+- **Serialize**: Table-based layout with file icon and download link styled for email clients
+
+## Related
+
+- [Image](/plugins/image) — Image blocks
+- [Video](/plugins/video) — Video embeds
+- [Embed](/plugins/embed) — External embeds

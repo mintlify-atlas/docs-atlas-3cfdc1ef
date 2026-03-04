@@ -1,122 +1,178 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Yoopta Editor",
+  "theme": "palm",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#7C3AED",
+    "light": "#A78BFA",
+    "dark": "#5B21B6"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/yoopta-editor/Yoopta-Editor"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/yoopta-editor/Yoopta-Editor",
+      "twitter": "https://twitter.com/LebovskiYoo",
+      "discord": "https://discord.gg/Dt8rhSTjsn"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "core/architecture",
+              "core/editor-instance",
+              "core/blocks",
+              "core/elements",
+              "core/marks",
+              "core/plugins",
+              "core/themes",
+              "core/events"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "UI Components",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "ui/overview",
+              "ui/floating-toolbar",
+              "ui/slash-command-menu",
+              "ui/floating-block-actions",
+              "ui/block-options",
+              "ui/selection-box",
+              "ui/drag-and-drop"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Plugins",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "plugins/overview",
+              "plugins/paragraph",
+              "plugins/headings",
+              "plugins/lists",
+              "plugins/blockquote",
+              "plugins/code",
+              "plugins/callout",
+              "plugins/image",
+              "plugins/video",
+              "plugins/embed",
+              "plugins/file",
+              "plugins/table",
+              "plugins/accordion",
+              "plugins/tabs",
+              "plugins/steps",
+              "plugins/divider",
+              "plugins/link",
+              "plugins/mention",
+              "plugins/carousel",
+              "plugins/table-of-contents"
+            ]
+          },
+          {
+            "group": "Advanced Features",
+            "pages": [
+              "advanced/collaboration",
+              "advanced/export-import",
+              "advanced/serialization",
+              "advanced/custom-plugins",
+              "advanced/custom-marks",
+              "advanced/keyboard-shortcuts",
+              "advanced/read-only-mode"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/styling",
+              "guides/typescript",
+              "guides/performance",
+              "guides/migration",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/overview",
+              "examples/full-setup",
+              "examples/cms-builder",
+              "examples/word-editor",
+              "examples/email-builder",
+              "examples/readme-editor",
+              "examples/chat-applications"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Editor API",
             "pages": [
-              "api-reference/introduction"
+              "api/create-yoopta-editor",
+              "api/yoopta-editor-component",
+              "api/editor-methods"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Namespace APIs",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/blocks-api",
+              "api/elements-api",
+              "api/marks-api",
+              "api/selection-api",
+              "api/paths-api"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/yoopta-content-value",
+              "api/types/yoopta-block-data",
+              "api/types/slate-element",
+              "api/types/plugin-types",
+              "api/types/mark-types"
+            ]
+          },
+          {
+            "group": "Hooks",
+            "pages": [
+              "api/hooks/use-yoopta-editor",
+              "api/hooks/use-block-data",
+              "api/hooks/use-yoopta-focused",
+              "api/hooks/use-block-selected",
+              "api/hooks/use-yoopta-read-only",
+              "api/hooks/use-yoopta-plugin-options"
+            ]
+          },
+          {
+            "group": "Parsers",
+            "pages": [
+              "api/parsers/get-html",
+              "api/parsers/get-markdown",
+              "api/parsers/get-plain-text",
+              "api/parsers/get-email",
+              "api/parsers/deserialize-html"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

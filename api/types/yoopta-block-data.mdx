@@ -1,0 +1,303 @@
+---
+title: 'YooptaBlockData'
+description: 'Type representing a single block in the editor with its content and metadata'
+icon: 'cube'
+---
+
+## Overview
+
+`YooptaBlockData` represents a single content block in Yoopta Editor. Each block has a unique ID, type, content (value), and metadata that controls its ordering, depth, and alignment.
+
+## Type Definition
+
+```typescript
+type YooptaBlockData<T = Descendant | SlateElement> = {
+  id: string;
+  value: T[];
+  type: string;
+  meta: YooptaBlockBaseMeta;
+};
+```
+
+## Properties
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for the block. Typically a UUID generated when the block is created.
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  The plugin type identifier in PascalCase format (e.g., `"Paragraph"`, `"HeadingOne"`, `"Blockquote"`). This determines which plugin renders the block.
+</ResponseField>
+
+<ResponseField name="value" type="SlateElement[]" required>
+  Array of Slate elements that make up the block's content. Each element follows the [SlateElement](/api/types/slate-element) structure with kebab-case types.
+</ResponseField>
+
+<ResponseField name="meta" type="YooptaBlockBaseMeta" required>
+  Metadata object containing the block's order, depth, and alignment settings.
+  
+  <Expandable title="meta properties">
+    <ResponseField name="order" type="number" required>
+      Zero-based index determining the block's position in the document. Used for rendering blocks in the correct sequence.
+    </ResponseField>
+    
+    <ResponseField name="depth" type="number" required>
+      Nesting level of the block. `0` for root-level blocks, higher numbers for nested blocks (e.g., nested lists).
+    </ResponseField>
+    
+    <ResponseField name="align" type="'left' | 'center' | 'right'">
+      Text alignment for the block content. Defaults to `'left'` if not specified.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## YooptaBlockBaseMeta
+
+```typescript
+type YooptaBlockBaseMeta = {
+  order: number;
+  depth: number;
+  align?: 'left' | 'center' | 'right' | undefined;
+};
+```
+
+## Examples
+
+### Paragraph Block
+
+```typescript
+const paragraphBlock: YooptaBlockData = {
+  id: "550e8400-e29b-41d4-a716-446655440000",
+  type: "Paragraph",
+  meta: {
+    order: 0,
+    depth: 0,
+    align: "left"
+  },
+  value: [
+    {
+      id: "elem-1",
+      type: "paragraph",
+      children: [
+        { text: "This is a simple paragraph with " },
+        { text: "bold text", bold: true },
+        { text: " and " },
+        { text: "italic text", italic: true },
+        { text: "." }
+      ],
+      props: {
+        nodeType: "block"
+      }
+    }
+  ]
+};
+```
+
+### Heading Block
+
+```typescript
+const headingBlock: YooptaBlockData = {
+  id: "block-heading-1",
+  type: "HeadingOne",
+  meta: {
+    order: 1,
+    depth: 0,
+    align: "center"
+  },
+  value: [
+    {
+      id: "heading-elem-1",
+      type: "heading-one",
+      children: [
+        { text: "Welcome to Yoopta Editor" }
+      ],
+      props: {
+        nodeType: "block"
+      }
+    }
+  ]
+};
+```
+
+### Nested List Block
+
+```typescript
+const listBlock: YooptaBlockData = {
+  id: "list-item-nested",
+  type: "BulletedList",
+  meta: {
+    order: 5,
+    depth: 1, // Nested one level deep
+    align: "left"
+  },
+  value: [
+    {
+      id: "list-elem-1",
+      type: "bulleted-list",
+      children: [
+        { text: "Nested list item" }
+      ],
+      props: {
+        nodeType: "block"
+      }
+    }
+  ]
+};
+```
+
+## Usage
+
+### Getting a Block
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Get a block by ID
+const block = editor.getBlock({ id: 'block-id' });
+
+if (block) {
+  console.log('Block type:', block.type);
+  console.log('Block order:', block.meta.order);
+}
+
+// Using Blocks API
+const block2 = Blocks.getBlock(editor, { id: 'block-id' });
+```
+
+### Creating a Block
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Build block data
+const newBlock = Blocks.buildBlockData(editor, {
+  type: 'Paragraph',
+  value: [
+    {
+      id: 'elem-new',
+      type: 'paragraph',
+      children: [{ text: 'New paragraph' }],
+      props: { nodeType: 'block' }
+    }
+  ],
+  meta: {
+    order: 0,
+    depth: 0
+  }
+});
+
+// Insert the block
+editor.insertBlock(newBlock);
+```
+
+### Updating a Block
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Update block metadata
+editor.updateBlock('block-id', {
+  meta: {
+    ...currentBlock.meta,
+    align: 'center'
+  }
+});
+
+// Update block type (toggle)
+editor.toggleBlock('block-id', {
+  type: 'HeadingOne'
+});
+```
+
+### Working with Block Depth
+
+```typescript
+// Increase depth (indent)
+editor.increaseBlockDepth('block-id');
+
+// Decrease depth (outdent)
+editor.decreaseBlockDepth('block-id');
+
+// Check current depth
+const block = editor.getBlock({ id: 'block-id' });
+if (block && block.meta.depth > 0) {
+  console.log('Block is nested');
+}
+```
+
+## Type Naming Convention
+
+<Note>
+  Notice the dual naming convention:
+  - **Block type** (`YooptaBlockData.type`): PascalCase (e.g., `"Paragraph"`, `"HeadingOne"`)
+  - **Element type** (`SlateElement.type`): kebab-case (e.g., `"paragraph"`, `"heading-one"`)
+  
+  This distinction is important when working with plugins and elements.
+</Note>
+
+## Iterating Over Block Values
+
+```typescript
+const block = editor.getBlock({ id: 'block-id' });
+
+if (block) {
+  // Iterate over all elements in the block
+  block.value.forEach((element) => {
+    console.log('Element type:', element.type);
+    console.log('Element children:', element.children);
+  });
+}
+```
+
+## Event Handling
+
+```typescript
+// Listen for block copy events
+editor.on('block:copy', (blockData: YooptaBlockData) => {
+  console.log('Block copied:', blockData.id);
+  console.log('Block type:', blockData.type);
+});
+
+// Listen for content changes
+editor.on('change', ({ value, operations }) => {
+  // value is YooptaContentValue (Record<string, YooptaBlockData>)
+  operations.forEach((op) => {
+    if (op.type === 'insert_block') {
+      console.log('New block inserted:', op.block);
+    }
+  });
+});
+```
+
+## Type Safety
+
+```typescript
+import type { YooptaBlockData, YooptaBlockBaseMeta } from '@yoopta/editor';
+
+function processBlock(block: YooptaBlockData) {
+  // Type-safe access to properties
+  const { id, type, meta, value } = block;
+  
+  // TypeScript ensures meta has required properties
+  console.log(`Block ${id} at order ${meta.order}`);
+}
+
+function updateBlockMeta(meta: YooptaBlockBaseMeta): YooptaBlockBaseMeta {
+  return {
+    ...meta,
+    align: 'center' // Type-checked
+  };
+}
+```
+
+## Related Types
+
+- [YooptaContentValue](/api/types/yoopta-content-value) - Collection of blocks
+- [SlateElement](/api/types/slate-element) - Structure of block elements
+- [Plugin Types](/api/types/plugin-types) - Plugin configuration types
+
+## See Also
+
+- [Blocks API](/api/blocks-api) - Methods for working with blocks
+- [Core Concepts: Blocks](/core/blocks) - Understanding the block system
+- [Custom Plugins](/advanced/custom-plugins) - Creating custom block types

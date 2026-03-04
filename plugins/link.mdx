@@ -1,0 +1,307 @@
+---
+title: Link
+description: Inline hyperlinks
+icon: 'link'
+---
+
+
+## Overview
+
+The Link plugin provides inline hyperlinks within text blocks. Links are inline elements that can be added to any text content.
+
+
+## Installation
+
+```bash
+npm install @yoopta/link
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Link from '@yoopta/link';
+import Paragraph from '@yoopta/paragraph';
+
+const plugins = [Paragraph, Link];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **Inline Links**: Add links within any text content
+- **URL Validation**: Automatic URL handling
+- **Custom Attributes**: Set target, rel, and title attributes
+- **Keyboard Shortcuts**: Cmd/Ctrl+K to insert/edit links
+- **Auto-detection**: Paste URLs to automatically create links
+
+## Configuration
+
+```jsx
+import Link from '@yoopta/link';
+
+const plugins = [Link];
+```
+
+## Options
+
+<ResponseField name="display" type="object">
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" default="Link">
+      Display title in UI menus
+    </ResponseField>
+    <ResponseField name="description" type="string" default="Create a link">
+      Description shown in menus
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Element Props
+
+<ResponseField name="link.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="url" type="string | null" required>
+      Link URL (href attribute)
+    </ResponseField>
+    <ResponseField name="target" type="string">
+      Link target (e.g., "_blank" for new tab)
+    </ResponseField>
+    <ResponseField name="rel" type="string">
+      Link relationship (e.g., "noopener noreferrer")
+    </ResponseField>
+    <ResponseField name="title" type="string | null">
+      Link title (hover text)
+    </ResponseField>
+    <ResponseField name="nodeType" type="'inline'" default="inline">
+      Element type (always inline for links)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+Link commands are available via `LinkCommands`.
+
+### insertLink
+
+Insert or update a link at the current selection.
+
+```typescript
+import Link, { LinkCommands } from '@yoopta/link';
+
+LinkCommands.insertLink(editor, {
+  slate: slateEditor,
+  props: {
+    url: 'https://example.com',
+    title: 'Example Site',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  },
+});
+```
+
+<ParamField path="slate" type="SlateEditor" required>
+  Slate editor instance for the current block
+</ParamField>
+
+<ParamField path="props.url" type="string" required>
+  Link URL
+</ParamField>
+
+<ParamField path="props.title" type="string">
+  Link text (defaults to URL if not provided)
+</ParamField>
+
+<ParamField path="props.target" type="string">
+  Link target attribute
+</ParamField>
+
+<ParamField path="props.rel" type="string">
+  Link rel attribute
+</ParamField>
+
+<ParamField path="selection" type="Location">
+  Custom selection range (optional)
+</ParamField>
+
+### deleteLink
+
+Remove a link and unwrap the text.
+
+```typescript
+import { LinkCommands } from '@yoopta/link';
+
+LinkCommands.deleteLink(editor, {
+  slate: slateEditor,
+});
+```
+
+<ParamField path="slate" type="SlateEditor" required>
+  Slate editor instance for the current block
+</ParamField>
+
+### buildLinkElements
+
+Build link element structure (used internally).
+
+```typescript
+import { LinkCommands } from '@yoopta/link';
+
+const linkElement = LinkCommands.buildLinkElements(editor, {
+  props: {
+    url: 'https://example.com',
+    title: 'Example',
+  },
+});
+```
+
+## Usage Examples
+
+### Basic Link Insertion
+
+```typescript
+// Insert link with selected text
+const handleAddLink = (url: string) => {
+  const slate = Blocks.getBlockSlate(editor, { id: currentBlockId });
+  
+  LinkCommands.insertLink(editor, {
+    slate,
+    props: { url },
+  });
+};
+```
+
+### Open in New Tab
+
+```typescript
+LinkCommands.insertLink(editor, {
+  slate,
+  props: {
+    url: 'https://example.com',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  },
+});
+```
+
+### Update Existing Link
+
+```typescript
+// Updates the link at current selection
+LinkCommands.insertLink(editor, {
+  slate,
+  props: {
+    url: 'https://new-url.com',
+    title: 'Updated Link',
+  },
+});
+```
+
+### Remove Link
+
+```typescript
+const handleRemoveLink = () => {
+  const slate = Blocks.getBlockSlate(editor, { id: currentBlockId });
+  
+  LinkCommands.deleteLink(editor, { slate });
+};
+```
+
+## Keyboard Shortcuts
+
+- **Cmd/Ctrl+K**: Insert or edit link at selection
+- **Cmd/Ctrl+Shift+K**: Remove link (unlink)
+
+## Link Detection
+
+The Link plugin can automatically detect and convert pasted URLs:
+
+```typescript
+// When user pastes a URL, it's automatically wrapped in a link
+// "https://example.com" → <a href="https://example.com">https://example.com</a>
+```
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: `<a>` elements with href, target, rel, and title attributes
+- **Serialize**: Link element → `<a>` with all attributes preserved
+
+### Markdown
+
+- **Serialize**: Link → `[title](url)` format
+
+### Email
+
+- **Serialize**: `<a>` with inline styles for email client compatibility
+
+## Working with Slate
+
+Since Link is an inline element, you need to work with the Slate editor instance:
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+import { LinkCommands } from '@yoopta/link';
+
+// Get the Slate editor for a block
+const slate = Blocks.getBlockSlate(editor, { id: blockId });
+
+// Insert link
+LinkCommands.insertLink(editor, {
+  slate,
+  props: { url: 'https://example.com' },
+});
+```
+
+## Best Practices
+
+### Security
+
+Always use `rel="noopener noreferrer"` when opening links in new tabs:
+
+```typescript
+LinkCommands.insertLink(editor, {
+  slate,
+  props: {
+    url: externalUrl,
+    target: '_blank',
+    rel: 'noopener noreferrer', // Prevents security vulnerabilities
+  },
+});
+```
+
+### Accessibility
+
+Provide meaningful link text instead of "click here":
+
+```typescript
+// Good
+LinkCommands.insertLink(editor, {
+  slate,
+  props: {
+    url: 'https://docs.example.com',
+    title: 'View documentation',
+  },
+});
+
+// Avoid
+LinkCommands.insertLink(editor, {
+  slate,
+  props: {
+    url: 'https://docs.example.com',
+    title: 'click here',
+  },
+});
+```
+
+## Related
+
+- [Mention](/plugins/mention) — User and entity mentions
+- [Embed](/plugins/embed) — External embeds
+- [Video](/plugins/video) — Video embeds

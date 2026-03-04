@@ -1,0 +1,231 @@
+---
+title: Divider
+description: Horizontal dividers
+icon: 'minus'
+---
+
+
+## Overview
+
+The Divider plugin creates horizontal dividers (rules) to visually separate content sections. Supports multiple styles and custom colors.
+
+
+## Installation
+
+```bash
+npm install @yoopta/divider
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import Divider from '@yoopta/divider';
+
+const plugins = [Divider];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **Multiple Styles**: Solid, dashed, dotted, and gradient dividers
+- **Custom Colors**: Set custom divider colors
+- **Void Block**: Non-editable block element
+- **Shortcuts**: Type `divider`, `---`, or `***` to insert
+
+## Configuration
+
+```jsx
+import Divider from '@yoopta/divider';
+
+const plugins = [Divider];
+```
+
+## Options
+
+<ResponseField name="display" type="object">
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" default="Divider">
+      Display title in UI menus
+    </ResponseField>
+    <ResponseField name="description" type="string" default="Visually divide blocks">
+      Description shown in menus
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="shortcuts" type="string[]" default="['divider', '---', '***']">
+  Keyboard shortcuts to trigger the plugin in slash menu
+</ResponseField>
+
+## Element Props
+
+<ResponseField name="divider.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="theme" type="DividerTheme" default="solid">
+      Divider style theme
+      
+      **Options**: `'solid'` | `'dashed'` | `'dotted'` | `'gradient'`
+    </ResponseField>
+    <ResponseField name="color" type="string">
+      Custom color for the divider (CSS color value)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+Divider commands are available via `DividerCommands`.
+
+### insertDivider
+
+Insert a new Divider block.
+
+```typescript
+import Divider, { DividerCommands } from '@yoopta/divider';
+
+DividerCommands.insertDivider(editor, {
+  props: {
+    theme: 'dashed',
+    color: '#cccccc',
+  },
+  at: 0,
+  focus: false,
+});
+```
+
+<ParamField path="props.theme" type="DividerTheme" default="solid">
+  Style of the divider
+</ParamField>
+
+<ParamField path="props.color" type="string">
+  Custom color (hex, rgb, etc.)
+</ParamField>
+
+<ParamField path="at" type="YooptaPathIndex">
+  Index where to insert the block
+</ParamField>
+
+<ParamField path="focus" type="boolean">
+  Whether to focus after insert (usually false for dividers)
+</ParamField>
+
+### updateDivider
+
+Update divider properties.
+
+```typescript
+import { DividerCommands } from '@yoopta/divider';
+
+DividerCommands.updateDivider(editor, blockId, {
+  theme: 'gradient',
+  color: '#ff6b6b',
+});
+```
+
+### deleteDivider
+
+Delete a divider block.
+
+```typescript
+import { DividerCommands } from '@yoopta/divider';
+
+DividerCommands.deleteDivider(editor, blockId);
+```
+
+### buildDividerElements
+
+Build divider element structure (used internally).
+
+```typescript
+import { DividerCommands } from '@yoopta/divider';
+
+const dividerElement = DividerCommands.buildDividerElements(editor, {
+  props: { theme: 'dotted' },
+});
+```
+
+## Block Operations
+
+You can also use the generic Blocks API:
+
+```typescript
+import { Blocks } from '@yoopta/editor';
+
+// Delete
+Blocks.deleteBlock(editor, { blockId });
+
+// Update block meta
+Blocks.updateBlock(editor, { blockId, meta: { align: 'center' } });
+```
+
+## Element Operations
+
+Use the Elements API to update divider properties:
+
+```typescript
+import { Elements } from '@yoopta/editor';
+
+// Update divider theme
+Elements.updateElement(editor, {
+  blockId,
+  type: 'divider',
+  props: { theme: 'gradient', color: '#00ff00' },
+});
+```
+
+## Themes
+
+The Divider plugin supports the following themes:
+
+- **solid**: Solid line (default)
+- **dashed**: Dashed line
+- **dotted**: Dotted line
+- **gradient**: Gradient effect
+
+## Custom Colors
+
+You can set custom colors using any valid CSS color value:
+
+```typescript
+DividerCommands.updateDivider(editor, blockId, {
+  theme: 'solid',
+  color: '#3498db',        // Hex
+});
+
+DividerCommands.updateDivider(editor, blockId, {
+  theme: 'dashed',
+  color: 'rgb(231, 76, 60)',  // RGB
+});
+
+DividerCommands.updateDivider(editor, blockId, {
+  theme: 'gradient',
+  color: 'linear-gradient(to right, #667eea, #764ba2)',  // Gradient
+});
+```
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: `<hr>` elements with data attributes for theme and color
+- **Serialize**: Divider block → `<hr>` with theme and color in data attributes
+
+### Markdown
+
+- **Serialize**: Divider → `---` or `***` depending on theme
+
+### Email
+
+- **Serialize**: `<hr>` with inline styles for email client compatibility
+
+## Related
+
+- [Paragraph](/plugins/paragraph) — Basic text blocks
+- [Blockquote](/plugins/blockquote) — Quote blocks
+- [Callout](/plugins/callout) — Callout boxes

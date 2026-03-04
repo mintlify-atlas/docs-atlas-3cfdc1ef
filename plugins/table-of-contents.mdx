@@ -1,0 +1,421 @@
+---
+title: Table of Contents
+description: Auto-generated table of contents
+icon: 'list'
+---
+
+
+## Overview
+
+The Table of Contents plugin automatically generates a table of contents based on heading blocks in your document. It provides navigation links to headings and updates dynamically as content changes.
+
+
+## Installation
+
+```bash
+npm install @yoopta/table-of-contents
+```
+
+## Basic Usage
+
+```jsx
+import { useMemo } from 'react';
+import YooptaEditor, { createYooptaEditor } from '@yoopta/editor';
+import TableOfContents from '@yoopta/table-of-contents';
+import { HeadingOne, HeadingTwo, HeadingThree } from '@yoopta/headings';
+
+const plugins = [HeadingOne, HeadingTwo, HeadingThree, TableOfContents];
+
+export default function Editor() {
+  const editor = useMemo(() => createYooptaEditor({ plugins, marks: [] }), []);
+  return <YooptaEditor editor={editor} onChange={() => {}} />;
+}
+```
+
+## Features
+
+- **Auto-Generation**: Automatically extracts headings from document
+- **Multi-Level**: Support for H1, H2, H3 (configurable depth)
+- **Live Updates**: Updates in real-time as headings change
+- **Navigation**: Click to scroll to heading
+- **Numbered Lists**: Optional numbering (1. 2. 3.)
+- **Collapsible**: Optional collapsible TOC block
+- **Custom Title**: Set custom title (e.g., "Contents", "On this page")
+- **Shortcuts**: Type `toc` or `table-of-contents` to insert
+
+## Configuration
+
+```jsx
+import TableOfContents from '@yoopta/table-of-contents';
+
+const plugins = [TableOfContents];
+```
+
+## Options
+
+<ResponseField name="display" type="object">
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" default="Table of Contents">
+      Display title in UI menus
+    </ResponseField>
+    <ResponseField name="description" type="string" default="Insert table of contents">
+      Description shown in menus
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="shortcuts" type="string[]" default="['toc', 'table-of-contents']">
+  Keyboard shortcuts to trigger the plugin in slash menu
+</ResponseField>
+
+## Element Props
+
+<ResponseField name="table-of-contents.props" type="object">
+  <Expandable title="properties">
+    <ResponseField name="depth" type="1 | 2 | 3" default="3">
+      Maximum heading level to show
+      
+      - `1` - Only H1
+      - `2` - H1 and H2
+      - `3` - H1, H2, and H3
+    </ResponseField>
+    <ResponseField name="title" type="string">
+      Optional title displayed above the TOC (e.g., "Table of Contents", "On this page")
+    </ResponseField>
+    <ResponseField name="headingTypes" type="string[]" default="['HeadingOne', 'HeadingTwo', 'HeadingThree']">
+      Block types to treat as headings
+    </ResponseField>
+    <ResponseField name="showNumbers" type="boolean" default="false">
+      Show numbered list (1. 2. 3.)
+    </ResponseField>
+    <ResponseField name="collapsible" type="boolean">
+      Allow collapsing the TOC block
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Commands
+
+Table of Contents commands are available via `TableOfContentsCommands`.
+
+### insertTableOfContents
+
+Insert a new Table of Contents block.
+
+```typescript
+import TableOfContents, { TableOfContentsCommands } from '@yoopta/table-of-contents';
+
+TableOfContentsCommands.insertTableOfContents(editor, {
+  props: {
+    depth: 2,
+    title: 'On this page',
+    showNumbers: true,
+    headingTypes: ['HeadingOne', 'HeadingTwo'],
+    collapsible: false,
+  },
+  at: 0,
+  focus: false,
+});
+```
+
+<ParamField path="props.depth" type="1 | 2 | 3" default="3">
+  Maximum heading level
+</ParamField>
+
+<ParamField path="props.title" type="string">
+  Custom title for the TOC
+</ParamField>
+
+<ParamField path="props.showNumbers" type="boolean" default="false">
+  Show numbered list
+</ParamField>
+
+<ParamField path="props.headingTypes" type="string[]">
+  Block types to include as headings
+</ParamField>
+
+<ParamField path="props.collapsible" type="boolean">
+  Make TOC collapsible
+</ParamField>
+
+<ParamField path="at" type="YooptaPathIndex">
+  Index where to insert the block
+</ParamField>
+
+<ParamField path="focus" type="boolean">
+  Whether to focus after insert
+</ParamField>
+
+### updateTableOfContents
+
+Update TOC properties.
+
+```typescript
+import { TableOfContentsCommands } from '@yoopta/table-of-contents';
+
+TableOfContentsCommands.updateTableOfContents(editor, blockId, {
+  depth: 2,
+  showNumbers: true,
+});
+```
+
+### deleteTableOfContents
+
+Delete a TOC block.
+
+```typescript
+import { TableOfContentsCommands } from '@yoopta/table-of-contents';
+
+TableOfContentsCommands.deleteTableOfContents(editor, blockId);
+```
+
+### buildTableOfContentsElements
+
+Build TOC element structure (used internally).
+
+```typescript
+import { TableOfContentsCommands } from '@yoopta/table-of-contents';
+
+const tocElement = TableOfContentsCommands.buildTableOfContentsElements(editor, {
+  props: { depth: 2 },
+});
+```
+
+## Hooks
+
+### useTableOfContentsItems
+
+Hook for accessing TOC items and building custom TOC UI.
+
+```typescript
+import { useTableOfContentsItems } from '@yoopta/table-of-contents';
+
+function CustomTOC({ editor, blockId }) {
+  const { items, loading, scrollToHeading } = useTableOfContentsItems(editor, {
+    blockId,
+    depth: 2,
+    headingTypes: ['HeadingOne', 'HeadingTwo'],
+  });
+
+  return (
+    <nav>
+      <h3>Contents</h3>
+      <ul>
+        {items.map((item) => (
+          <li
+            key={item.id}
+            style={{ marginLeft: `${item.level * 20}px` }}
+            onClick={() => scrollToHeading(item.id)}
+          >
+            {item.text}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+```
+
+**Hook Options**:
+
+<ResponseField name="blockId" type="string">
+  ID of the TOC block
+</ResponseField>
+
+<ResponseField name="depth" type="1 | 2 | 3">
+  Maximum heading level to include
+</ResponseField>
+
+<ResponseField name="headingTypes" type="string[]">
+  Block types to treat as headings
+</ResponseField>
+
+**Hook Return**:
+
+```typescript
+type UseTableOfContentsItemsReturn = {
+  items: TableOfContentsItem[];
+  loading: boolean;
+  scrollToHeading: (headingId: string) => void;
+};
+
+type TableOfContentsItem = {
+  id: string;
+  text: string;
+  level: number; // 1, 2, or 3
+  blockId: string;
+};
+```
+
+## Types & Constants
+
+### Heading Type Levels
+
+```typescript
+import { HEADING_TYPE_LEVEL } from '@yoopta/table-of-contents';
+
+// Maps heading block types to levels
+HEADING_TYPE_LEVEL = {
+  HeadingOne: 1,
+  HeadingTwo: 2,
+  HeadingThree: 3,
+};
+```
+
+### Default Heading Types
+
+```typescript
+import { DEFAULT_HEADING_TYPES } from '@yoopta/table-of-contents';
+
+// Default heading types to include
+DEFAULT_HEADING_TYPES = ['HeadingOne', 'HeadingTwo', 'HeadingThree'];
+```
+
+## Usage Examples
+
+### Basic TOC
+
+```typescript
+TableOfContentsCommands.insertTableOfContents(editor, {
+  props: {
+    depth: 3,
+    title: 'Table of Contents',
+  },
+  at: 0,
+});
+```
+
+### TOC with Numbers
+
+```typescript
+TableOfContentsCommands.insertTableOfContents(editor, {
+  props: {
+    depth: 2,
+    title: 'Contents',
+    showNumbers: true,
+  },
+  at: 0,
+});
+```
+
+### Custom Heading Types
+
+```typescript
+TableOfContentsCommands.insertTableOfContents(editor, {
+  props: {
+    depth: 2,
+    headingTypes: ['CustomHeading1', 'CustomHeading2'],
+    title: 'Page Outline',
+  },
+  at: 0,
+});
+```
+
+### Collapsible TOC
+
+```typescript
+TableOfContentsCommands.insertTableOfContents(editor, {
+  props: {
+    depth: 3,
+    title: 'On this page',
+    collapsible: true,
+  },
+  at: 0,
+});
+```
+
+## Parsers
+
+### HTML
+
+- **Deserialize**: `<nav>` or `<div>` with TOC structure
+- **Serialize**: TOC block → `<nav>` with nested list of heading links
+
+### Email
+
+- **Serialize**: Table-based layout with TOC links for email clients
+
+## Styling
+
+The TOC plugin provides structure; you can style it with CSS:
+
+```css
+/* Example TOC styles */
+.toc-container {
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.toc-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+}
+
+.toc-item {
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.toc-item:hover {
+  color: #007bff;
+}
+
+.toc-item.level-1 {
+  margin-left: 0;
+}
+
+.toc-item.level-2 {
+  margin-left: 20px;
+}
+
+.toc-item.level-3 {
+  margin-left: 40px;
+}
+```
+
+## Best Practices
+
+### Placement
+
+Place TOC at the beginning of long documents:
+
+```typescript
+// Insert at the start
+TableOfContentsCommands.insertTableOfContents(editor, {
+  at: 0,
+  props: { depth: 2, title: 'Contents' },
+});
+```
+
+### Depth Selection
+
+Use appropriate depth based on document structure:
+
+- **Short articles**: `depth: 2` (H1, H2)
+- **Documentation**: `depth: 3` (H1, H2, H3)
+- **Landing pages**: `depth: 1` (H1 only)
+
+### Custom Headings
+
+If you have custom heading plugins:
+
+```typescript
+TableOfContentsCommands.insertTableOfContents(editor, {
+  props: {
+    headingTypes: ['Title', 'Subtitle', 'Section'],
+  },
+});
+```
+
+## Related
+
+- [Headings](/plugins/headings) — Heading blocks (H1, H2, H3)
+- [Paragraph](/plugins/paragraph) — Basic text blocks
+- [Link](/plugins/link) — Hyperlinks

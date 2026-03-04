@@ -1,0 +1,394 @@
+---
+title: Keyboard Shortcuts
+description: Complete guide to keyboard shortcuts and hotkeys in Yoopta Editor
+---
+
+Yoopta Editor provides extensive keyboard shortcuts for efficient editing. All shortcuts are platform-aware, using `Cmd` on macOS and `Ctrl` on Windows/Linux.
+
+## Text Formatting
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Cmd/Ctrl + B` | Bold | Make text bold |
+| `Cmd/Ctrl + I` | Italic | Make text italic |
+| `Cmd/Ctrl + U` | Underline | Underline text |
+| `Cmd/Ctrl + Shift + S` | Strikethrough | Strike through text |
+| `Cmd/Ctrl + E` | Code | Format as inline code |
+
+## Block Operations
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Enter` | New block | Create new block below |
+| `Shift + Enter` | Soft break | Insert line break (in some blocks) |
+| `Backspace` | Delete/merge | Delete character or merge with previous block |
+| `Cmd/Ctrl + Shift + Backspace` | Delete line | Delete entire line |
+| `Tab` | Increase depth | Indent block |
+| `Shift + Tab` | Decrease depth | Outdent block |
+| `/` | Slash menu | Open slash command menu |
+
+## Selection & Navigation
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Cmd/Ctrl + A` | Select all | Select all content in current block |
+| `Shift + ↑/↓` | Multi-select blocks | Select multiple blocks |
+| `↑/↓` | Navigate | Move cursor up/down |
+| `←/→` | Navigate | Move cursor left/right |
+| `Opt/Alt + ↑` | Move line up | Move to start of line (macOS) |
+| `Opt/Alt + ↓` | Move line down | Move to end of line (macOS) |
+| `Opt/Alt + ←` | Word left | Jump to previous word |
+| `Opt/Alt + →` | Word right | Jump to next word |
+
+## History
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Cmd/Ctrl + Z` | Undo | Undo last change |
+| `Cmd/Ctrl + Shift + Z` | Redo | Redo last undone change |
+| `Ctrl + Y` | Redo (Windows) | Alternative redo on Windows |
+
+## Clipboard
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Cmd/Ctrl + C` | Copy | Copy selected content |
+| `Cmd/Ctrl + X` | Cut | Cut selected content |
+| `Cmd/Ctrl + V` | Paste | Paste content |
+| `Cmd/Ctrl + Shift + V` | Paste plain | Paste without formatting |
+
+## Advanced
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Cmd/Ctrl + Shift + D` | Duplicate block | Duplicate current block |
+| `Cmd/Ctrl + Enter` | Insert below | Insert block below current |
+| `Cmd/Ctrl + Shift + Enter` | Insert above | Insert block above current |
+| `Esc` | Deselect | Clear selection or close menus |
+
+## HOTKEYS API
+
+Yoopta provides a `HOTKEYS` utility for detecting keyboard shortcuts:
+
+```tsx
+import { HOTKEYS } from '@yoopta/editor';
+
+// In an event handler
+function onKeyDown(event: React.KeyboardEvent) {
+  if (HOTKEYS.isBold(event)) {
+    event.preventDefault();
+    // Toggle bold
+  }
+  
+  if (HOTKEYS.isItalic(event)) {
+    event.preventDefault();
+    // Toggle italic
+  }
+  
+  if (HOTKEYS.isEnter(event)) {
+    // Handle Enter
+  }
+  
+  if (HOTKEYS.isShiftEnter(event)) {
+    // Handle Shift + Enter
+  }
+}
+```
+
+### Available Hotkey Checkers
+
+```tsx
+// Text formatting
+HOTKEYS.isBold(event)      // Cmd/Ctrl + B
+HOTKEYS.isItalic(event)    // Cmd/Ctrl + I
+
+// Navigation
+HOTKEYS.isArrowLeft(event)
+HOTKEYS.isArrowRight(event)
+HOTKEYS.isArrowUp(event)
+HOTKEYS.isArrowDown(event)
+HOTKEYS.isCtrlLeft(event)   // Opt/Alt + Left
+HOTKEYS.isCtrlRight(event)  // Opt/Alt + Right
+
+// Editing
+HOTKEYS.isEnter(event)
+HOTKEYS.isShiftEnter(event)
+HOTKEYS.isBackspace(event)
+HOTKEYS.isTab(event)
+HOTKEYS.isShiftTab(event)
+
+// Deletion
+HOTKEYS.isDeleteBackward(event)
+HOTKEYS.isDeleteForward(event)
+HOTKEYS.isDeleteLineBackward(event)
+HOTKEYS.isDeleteLineForward(event)
+HOTKEYS.isDeleteWordBackward(event)
+HOTKEYS.isDeleteWordForward(event)
+
+// Selection
+HOTKEYS.isExtendBackward(event)     // Shift + Left
+HOTKEYS.isExtendForward(event)      // Shift + Right
+HOTKEYS.isExtendLineBackward(event) // Opt + Shift + Up
+HOTKEYS.isExtendLineForward(event)  // Opt + Shift + Down
+HOTKEYS.isSelect(event)             // Cmd/Ctrl + A
+
+// History
+HOTKEYS.isUndo(event)  // Cmd/Ctrl + Z
+HOTKEYS.isRedo(event)  // Cmd/Ctrl + Shift + Z
+
+// Clipboard
+HOTKEYS.isCopy(event)  // Cmd/Ctrl + C
+HOTKEYS.isCut(event)   // Cmd/Ctrl + X
+
+// Commands
+HOTKEYS.isSlashCommand(event)    // /
+HOTKEYS.isCmdEnter(event)        // Cmd/Ctrl + Enter
+HOTKEYS.isCmdShiftEnter(event)   // Cmd/Ctrl + Shift + Enter
+HOTKEYS.isCmdShiftD(event)       // Cmd/Ctrl + Shift + D
+
+// Arrows with Shift
+HOTKEYS.isShiftArrowUp(event)
+HOTKEYS.isShiftArrowDown(event)
+
+// Special
+HOTKEYS.isEscape(event)
+HOTKEYS.isSpace(event)
+HOTKEYS.isCmd(event)  // Cmd/Ctrl key
+```
+
+## Custom Keyboard Shortcuts
+
+Define custom shortcuts in your plugins:
+
+```tsx
+import { YooptaPlugin } from '@yoopta/editor';
+
+const MyPlugin = new YooptaPlugin({
+  type: 'MyPlugin',
+  elements: { /* ... */ },
+  
+  events: {
+    onKeyDown: (editor, slate, options) => {
+      const { hotkeys, currentBlock } = options;
+      
+      return (event) => {
+        // Custom shortcut: Cmd/Ctrl + Shift + M
+        if (event.metaKey && event.shiftKey && event.key === 'm') {
+          event.preventDefault();
+          // Custom action
+          console.log('Custom shortcut triggered!');
+        }
+        
+        // Use built-in hotkey checkers
+        if (hotkeys.isEnter(event)) {
+          event.preventDefault();
+          // Custom Enter behavior
+        }
+      };
+    },
+  },
+});
+```
+
+## Custom Mark Shortcuts
+
+Define shortcuts for custom marks:
+
+```tsx
+import { createYooptaMark } from '@yoopta/editor';
+
+const Highlight = createYooptaMark({
+  type: 'highlight',
+  hotkey: 'mod+shift+h',  // Cmd/Ctrl + Shift + H
+  render: (props) => (
+    <mark style={{ backgroundColor: '#FFFF00' }}>
+      {props.children}
+    </mark>
+  ),
+});
+
+const TextColor = createYooptaMark({
+  type: 'textColor',
+  hotkey: 'mod+shift+c',  // Cmd/Ctrl + Shift + C
+  render: (props) => <span>{props.children}</span>,
+});
+```
+
+## Global Shortcuts Example
+
+Implement global keyboard shortcuts:
+
+```tsx
+import { useEffect } from 'react';
+import { useYooptaEditor } from '@yoopta/editor';
+import { Marks } from '@yoopta/editor';
+
+function EditorWithShortcuts() {
+  const editor = useYooptaEditor();
+  
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Cmd/Ctrl + S to save
+      if ((event.metaKey || event.ctrlKey) && event.key === 's') {
+        event.preventDefault();
+        const content = editor.getEditorValue();
+        saveContent(content);
+      }
+      
+      // Cmd/Ctrl + P to print
+      if ((event.metaKey || event.ctrlKey) && event.key === 'p') {
+        event.preventDefault();
+        window.print();
+      }
+      
+      // Cmd/Ctrl + K for link
+      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        event.preventDefault();
+        // Open link dialog
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [editor]);
+  
+  return <YooptaEditor editor={editor} />;
+}
+```
+
+## Slash Commands
+
+The `/` key opens the slash command menu:
+
+```tsx
+// Type / to open menu
+// Then type to filter:
+/heading     // Insert heading
+/code        // Insert code block
+/image       // Insert image
+/table       // Insert table
+// etc.
+```
+
+Configure slash command shortcuts in plugin options:
+
+```tsx
+const MyPlugin = new YooptaPlugin({
+  type: 'MyPlugin',
+  options: {
+    display: {
+      title: 'My Block',
+      description: 'Insert my custom block',
+    },
+    shortcuts: ['myblock', 'custom', 'mb'],  // Slash command aliases
+  },
+});
+
+// Now typing /myblock, /custom, or /mb will show this plugin
+```
+
+## Platform-Specific Shortcuts
+
+Shortcuts automatically adapt to the platform:
+
+```tsx
+// On macOS:
+// Cmd + B, Cmd + Z, Opt + Arrow, etc.
+
+// On Windows/Linux:
+// Ctrl + B, Ctrl + Z, Alt + Arrow, etc.
+```
+
+The `mod` key in hotkey definitions automatically maps to the correct modifier:
+
+```tsx
+// 'mod+b' becomes:
+// - 'cmd+b' on macOS
+// - 'ctrl+b' on Windows/Linux
+```
+
+## Disabling Shortcuts
+
+Prevent default shortcuts in specific contexts:
+
+```tsx
+function CustomEditor() {
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    // Disable Cmd+S (save)
+    if ((event.metaKey || event.ctrlKey) && event.key === 's') {
+      event.preventDefault();
+      // Do nothing, or custom save
+    }
+  };
+  
+  return (
+    <div onKeyDown={handleKeyDown}>
+      <YooptaEditor editor={editor} />
+    </div>
+  );
+}
+```
+
+## Shortcut Reference Card
+
+Display shortcuts to users:
+
+```tsx
+function ShortcutHelp() {
+  const shortcuts = [
+    { key: 'Cmd/Ctrl + B', action: 'Bold' },
+    { key: 'Cmd/Ctrl + I', action: 'Italic' },
+    { key: 'Cmd/Ctrl + Z', action: 'Undo' },
+    { key: 'Cmd/Ctrl + Shift + Z', action: 'Redo' },
+    { key: 'Tab', action: 'Indent' },
+    { key: 'Shift + Tab', action: 'Outdent' },
+    { key: '/', action: 'Open menu' },
+  ];
+  
+  return (
+    <div className="shortcut-help">
+      <h3>Keyboard Shortcuts</h3>
+      {shortcuts.map(({ key, action }) => (
+        <div key={key}>
+          <kbd>{key}</kbd>
+          <span>{action}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use standard shortcuts">
+    Stick to common conventions for better UX:
+    - `Cmd/Ctrl + B` for bold
+    - `Cmd/Ctrl + Z` for undo
+    - `Cmd/Ctrl + S` for save
+  </Accordion>
+
+  <Accordion title="Prevent conflicts">
+    Avoid overriding browser shortcuts:
+    ```tsx
+    // Don't override:
+    // Cmd/Ctrl + T (new tab)
+    // Cmd/Ctrl + W (close tab)
+    // Cmd/Ctrl + R (reload)
+    ```
+  </Accordion>
+
+  <Accordion title="Document custom shortcuts">
+    Provide a help dialog or tooltip for custom shortcuts:
+    ```tsx
+    <button title="Bold (Cmd/Ctrl + B)">
+      B
+    </button>
+    ```
+  </Accordion>
+
+  <Accordion title="Test on all platforms">
+    Verify shortcuts work correctly on macOS, Windows, and Linux.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,126 @@
+---
+title: 'Plugins Overview'
+description: 'Complete list of available Yoopta Editor plugins and how to use them'
+---
+
+# Plugins Overview
+
+Yoopta Editor uses a plugin architecture to extend functionality. Each plugin provides a specific block type that can be added to your editor.
+
+## Available Plugins
+
+### Content Plugins
+
+<CardGroup cols={2}>
+  <Card title="Paragraph" icon="paragraph" href="/plugins/paragraph">
+    Basic text content - the foundation of your content
+  </Card>
+  <Card title="Headings" icon="heading" href="/plugins/headings">
+    H1, H2, and H3 heading levels for document structure
+  </Card>
+  <Card title="Blockquote" icon="quote-left" href="/plugins/blockquote">
+    Highlighted quotes and citations
+  </Card>
+  <Card title="Callout" icon="message-exclamation" href="/plugins/callout">
+    Themed callout boxes (info, warning, error, success)
+  </Card>
+</CardGroup>
+
+### List Plugins
+
+<CardGroup cols={2}>
+  <Card title="Lists" icon="list" href="/plugins/lists">
+    Bulleted lists, numbered lists, and todo lists
+  </Card>
+</CardGroup>
+
+### Code Plugins
+
+<CardGroup cols={2}>
+  <Card title="Code" icon="code" href="/plugins/code">
+    Syntax-highlighted code blocks with 100+ languages
+  </Card>
+</CardGroup>
+
+### Media Plugins
+
+<CardGroup cols={2}>
+  <Card title="Image" icon="image" href="/plugins/image">
+    Image uploads with resizing and alignment
+  </Card>
+  <Card title="Video" icon="video" href="/plugins/video">
+    Video embeds from YouTube, Vimeo, Loom, and more
+  </Card>
+  <Card title="Embed" icon="window" href="/plugins/embed">
+    Embed content from various platforms
+  </Card>
+</CardGroup>
+
+## Installation
+
+All plugins are published as separate npm packages:
+
+```bash
+npm install @yoopta/paragraph @yoopta/headings @yoopta/lists
+# Install only the plugins you need
+```
+
+## Basic Usage
+
+Import and register plugins with your editor:
+
+```tsx
+import { createYooptaEditor } from '@yoopta/editor';
+import Paragraph from '@yoopta/paragraph';
+import { HeadingOne, HeadingTwo, HeadingThree } from '@yoopta/headings';
+import Blockquote from '@yoopta/blockquote';
+
+const plugins = [
+  Paragraph,
+  HeadingOne,
+  HeadingTwo,
+  HeadingThree,
+  Blockquote,
+];
+
+const editor = createYooptaEditor({ plugins });
+```
+
+## Plugin Structure
+
+Each plugin provides:
+
+- **Type**: Unique identifier (e.g., `"Paragraph"`, `"HeadingOne"`)
+- **Elements**: Rendering components for the block
+- **Options**: Display settings and keyboard shortcuts
+- **Commands**: Programmatic API for manipulating blocks
+- **Parsers**: HTML, Markdown, and Email serialization
+- **Events**: Optional keyboard and interaction handlers
+
+## Shortcuts
+
+Most plugins support keyboard shortcuts for quick insertion:
+
+- `p` or `text` → Paragraph
+- `h1` or `#` → Heading 1
+- `h2` or `##` → Heading 2
+- `h3` or `###` → Heading 3
+- `-` → Bulleted list
+- `1.` → Numbered list
+- `[]` → Todo list
+- `>` → Blockquote
+- `<` → Callout
+- `` ``` `` → Code block
+
+Type `/` to open the slash command menu and search for any plugin.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Plugin API" icon="code" href="/api/types/plugin-types">
+    Learn how to configure plugins
+  </Card>
+  <Card title="Custom Plugins" icon="puzzle-piece" href="/advanced/custom-plugins">
+    Build your own custom plugins
+  </Card>
+</CardGroup>
