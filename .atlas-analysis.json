@@ -1,0 +1,222 @@
+{
+  "projectType": "framework",
+  "projectName": "Yoopta Editor",
+  "projectDescription": "A powerful, open-source React framework for building Notion-like, Craft-like, and Medium-like rich text editors with 20+ plugins and extensible architecture",
+  "theme": "palm",
+  "primaryColor": "#7C3AED",
+  "lightColor": "#A78BFA",
+  "darkColor": "#5B21B6",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core/architecture",
+              "core/editor-instance",
+              "core/blocks",
+              "core/elements",
+              "core/marks",
+              "core/plugins",
+              "core/themes",
+              "core/events"
+            ]
+          },
+          {
+            "group": "UI Components",
+            "pages": [
+              "ui/overview",
+              "ui/floating-toolbar",
+              "ui/slash-command-menu",
+              "ui/floating-block-actions",
+              "ui/block-options",
+              "ui/selection-box",
+              "ui/drag-and-drop"
+            ]
+          },
+          {
+            "group": "Plugins",
+            "pages": [
+              "plugins/overview",
+              "plugins/paragraph",
+              "plugins/headings",
+              "plugins/lists",
+              "plugins/blockquote",
+              "plugins/code",
+              "plugins/callout",
+              "plugins/image",
+              "plugins/video",
+              "plugins/embed",
+              "plugins/file",
+              "plugins/table",
+              "plugins/accordion",
+              "plugins/tabs",
+              "plugins/steps",
+              "plugins/divider",
+              "plugins/link",
+              "plugins/mention",
+              "plugins/carousel",
+              "plugins/table-of-contents"
+            ]
+          },
+          {
+            "group": "Advanced Features",
+            "pages": [
+              "advanced/collaboration",
+              "advanced/export-import",
+              "advanced/serialization",
+              "advanced/custom-plugins",
+              "advanced/custom-marks",
+              "advanced/keyboard-shortcuts",
+              "advanced/read-only-mode"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/styling",
+              "guides/typescript",
+              "guides/performance",
+              "guides/migration",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/overview",
+              "examples/full-setup",
+              "examples/cms-builder",
+              "examples/word-editor",
+              "examples/email-builder",
+              "examples/readme-editor",
+              "examples/chat-applications"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Editor API",
+            "pages": [
+              "api/create-yoopta-editor",
+              "api/yoopta-editor-component",
+              "api/editor-methods"
+            ]
+          },
+          {
+            "group": "Namespace APIs",
+            "pages": [
+              "api/blocks-api",
+              "api/elements-api",
+              "api/marks-api",
+              "api/selection-api",
+              "api/paths-api"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/yoopta-content-value",
+              "api/types/yoopta-block-data",
+              "api/types/slate-element",
+              "api/types/plugin-types",
+              "api/types/mark-types"
+            ]
+          },
+          {
+            "group": "Hooks",
+            "pages": [
+              "api/hooks/use-yoopta-editor",
+              "api/hooks/use-block-data",
+              "api/hooks/use-yoopta-focused",
+              "api/hooks/use-block-selected",
+              "api/hooks/use-yoopta-read-only",
+              "api/hooks/use-yoopta-plugin-options"
+            ]
+          },
+          {
+            "group": "Parsers",
+            "pages": [
+              "api/parsers/get-html",
+              "api/parsers/get-markdown",
+              "api/parsers/get-plain-text",
+              "api/parsers/get-email",
+              "api/parsers/deserialize-html"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "20+ pre-built plugins (paragraph, headings, lists, code, image, video, table, callout, accordion, tabs, etc.)",
+    "Headless core with optional theme presets (@yoopta/themes-shadcn, @yoopta/themes-material)",
+    "Pre-built UI components (FloatingToolbar, SlashCommandMenu, BlockOptions, DnD)",
+    "Programmatic APIs (Blocks, Elements, Marks) for full content control",
+    "Real-time collaboration with Yjs CRDT (@yoopta/collaboration)",
+    "Export to HTML, Markdown, plain text, and email templates",
+    "Drag and drop with nested block depth support",
+    "Custom plugin and mark creation with extensible architecture",
+    "TypeScript support with full type definitions",
+    "Built on Slate.js with React"
+  ],
+  "publicApiSurface": [
+    "createYooptaEditor",
+    "YooptaEditor",
+    "Blocks.insertBlock",
+    "Blocks.deleteBlock",
+    "Blocks.updateBlock",
+    "Blocks.moveBlock",
+    "Blocks.duplicateBlock",
+    "Blocks.toggleBlock",
+    "Blocks.focusBlock",
+    "Blocks.splitBlock",
+    "Blocks.mergeBlock",
+    "Blocks.increaseBlockDepth",
+    "Blocks.decreaseBlockDepth",
+    "Blocks.getBlock",
+    "Elements.insertElement",
+    "Elements.updateElement",
+    "Elements.deleteElement",
+    "Elements.getElement",
+    "Elements.getElements",
+    "Elements.isElementEmpty",
+    "Marks.update",
+    "Selection API",
+    "Paths API",
+    "useYooptaEditor",
+    "useBlockData",
+    "useYooptaFocused",
+    "useBlockSelected",
+    "YooptaPlugin.extend",
+    "createYooptaMark",
+    "FloatingToolbar",
+    "SlashCommandMenu",
+    "FloatingBlockActions",
+    "BlockOptions",
+    "SelectionBox",
+    "applyTheme",
+    "editor.getHTML()",
+    "editor.getMarkdown()",
+    "editor.getPlainText()",
+    "editor.getEmail()",
+    "editor.undo()",
+    "editor.redo()",
+    "editor.batchOperations()",
+    "editor.on()",
+    "editor.emit()"
+  ]
+}
